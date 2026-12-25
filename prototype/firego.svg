@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" width="64" height="72" role="img" aria-label="FireGo">
+  <path fill="#007DAA" d="M31 70C13 67 4 55 7 40L13 17 22 30 34 2 46 29 53 20 59 42C62 56 49 68 31 70Z"/>
+  <path fill="#00ADD8" d="M31 70C13 67 4 55 7 40L13 17 22 30 34 2 39 34Z"/>
+  <path fill="#55DAF6" d="M7 40 13 17 22 30 12 57Q5 49 7 40Z"/>
+  <path fill="#0094C8" d="M12 57 39 34 53 20 31 70Q19 68 12 57Z"/>
+  <path fill="#99F1FF" d="M31 70Q17 61 25 49L36 33 35 48 44 42Q49 60 31 70Z"/>
+</svg>
