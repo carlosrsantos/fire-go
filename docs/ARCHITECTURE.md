@@ -96,6 +96,6 @@ Antes de qualquer escrita, inclusive em lote, o Go confere a sessão e a políti
 
 ## Pontos para validação
 
-Antes de implementar a conexão, confirmar versões e requisitos do Windows, autenticação, persistência dos perfis e tratamento de ambientes sem classificação. A opção conservadora é iniciar esses ambientes em somente leitura.
+Antes de implementar a conexão, confirmar autenticação, persistência dos perfis e tratamento de ambientes sem classificação. A opção conservadora é iniciar esses ambientes em somente leitura.
 
 Antes de liberar a edição, definir a semântica de mapas aninhados na atualização parcial e as proteções de versão e exclusão. Registrar as decisões aprovadas em [DECISIONS.md](DECISIONS.md).

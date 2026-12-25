@@ -2,7 +2,7 @@
 
 ## Estrutura do projeto
 
-O FireGo é um cliente desktop para Windows que permite acessar o Google Cloud Firestore. O repositório contém a documentação aprovada e um protótipo interativo para navegador.
+O FireGo é um cliente desktop para Windows que permite acessar o Google Cloud Firestore. O repositório contém a documentação aprovada, um protótipo para navegador e a configuração do emulador local.
 
 - `prototype/index.html` reúne HTML, CSS, JavaScript e dados simulados. Mantenha `prototype/firego.svg` na mesma pasta.
 - Consulte as etapas em `docs/ROADMAP.md` e os critérios de aceite em `docs/REQUIREMENTS.md`. Antes de implementar uma proposta, verifique seu status em `docs/DECISIONS.md`.
@@ -11,7 +11,9 @@ O FireGo é um cliente desktop para Windows que permite acessar o Google Cloud F
 
 ## Desenvolvimento local e verificações
 
-Execute os comandos no PowerShell, a partir da raiz do repositório.
+Execute os comandos no PowerShell, a partir da raiz do repositório. Consulte `docs/WINDOWS.md` para preparar o ambiente e executar o teste local de gravação e leitura com `scripts/check-emulator.cjs`.
+
+- `.\scripts\dev.ps1` ativa as ferramentas locais no terminal atual.
 
 - `Start-Process .\prototype\index.html` abre o protótipo no navegador padrão. Recarregue a página para restaurar os dados simulados.
 - `git diff --check` verifica problemas de espaçamento nas alterações ainda não preparadas para o commit. Após prepará-las, use `git diff --cached --check`.

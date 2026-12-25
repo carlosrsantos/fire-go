@@ -32,3 +32,8 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Ferramentas locais do FireGo
+/.tools/
+/*-debug.log
+/.firebase/

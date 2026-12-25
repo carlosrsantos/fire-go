@@ -27,7 +27,7 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 **Entrega.** Abrir o FireGo no Windows e executar uma leitura de teste no emulador pela interface Vue, passando pelos bindings Wails e pelo SDK Go.
 
-**Decidir antes do primeiro build.** Versões da stack, ferramentas de build e requisitos do WebView2 (ADR-019).
+**Ambiente aprovado.** Seguir as [versões e os requisitos de desenvolvimento no Windows](WINDOWS.md) da ADR-019.
 
 **Critérios de conclusão**
 

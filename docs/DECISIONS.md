@@ -1,6 +1,6 @@
 # FireGo — Guia de decisões arquiteturais
 
-**Versão:** 0.16 | **Data:** 2026-12-25 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
+**Versão:** 0.17 | **Data:** 2026-12-25 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
 
 ## 1. Objetivo
 Criar um cliente desktop gratuito e open source para Google Cloud Firestore, com navegação por coleções e documentos e inserção/edição amigável em JSON. Repositório: `fire-go`.
@@ -209,7 +209,7 @@ Exemplo personalizado:
 
 **Contexto e consequências:** aproveitar familiaridade com Vue e Go, sem distribuir Chromium completo; validar WebView2 e requisitos de build Windows. Alternativas de frontend mais enxutas foram consideradas, mas Vue foi escolhido.
 
-**Propostas técnicas:** Vite, Composition API e script setup; evitar Nuxt, Axios e bibliotecas completas de componentes; usar composables, adiar Pinia até necessidade concreta e carregar Monaco sob demanda. Monólito modular desktop, sem servidor intermediário; detalhar arquitetura antes da implementação. Versões das dependências ainda não definidas.
+**Propostas técnicas:** Vite, Composition API e script setup; evitar Nuxt, Axios e bibliotecas completas de componentes; usar composables, adiar Pinia até necessidade concreta e carregar Monaco sob demanda. Monólito modular desktop, sem servidor intermediário; detalhar arquitetura antes da implementação. As versões e os requisitos de build foram aprovados em 25/12/2026 e estão em [WINDOWS.md](WINDOWS.md).
 
 ### ADR-020 — Organização da documentação
 **Status:** aceita; detalha a ADR-019.
@@ -308,7 +308,6 @@ Edição parcial e substituição completa, além de exclusão individual, integ
 - Testes unitários de configuração e codec; testes de integração com Firestore Emulator, sem credenciais reais; teste controlado de IAM em projeto de desenvolvimento.
 
 ## 5. Questões em aberto
-- Definir versões de Wails/Vue/Tailwind/Monaco e requisitos de build Windows.
 - Confirmar tratamento de ambientes não classificados e semântica de mapas aninhados na atualização parcial, precondições e confirmação de exclusão.
 - Definir a estratégia de ADC/OAuth.
 - Definir licença open source e política de distribuição.
