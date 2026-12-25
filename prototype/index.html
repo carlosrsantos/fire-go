@@ -1,79 +1,328 @@
 <!doctype html>
-<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="firego.svg"><title>FireGo · Explorador local</title>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="firego.svg">
+<title>FireGo · Explorador local</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#1e293b;font:14px "Segoe UI",sans-serif}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d7dee8;background:white;border-radius:7px;padding:9px 12px;min-width:0}button,select{cursor:pointer}button:hover{filter:brightness(.95)}button:disabled{opacity:.45;cursor:default}header,nav,footer,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#122338;color:white;padding:16px 3%}header select,header button{background:#20364f;border-color:#405269}strong{font-size:22px;letter-spacing:-1px;margin-right:20px}strong{display:flex;align-items:center;gap:8px}.grow{flex:1}small,label{font-size:12px;color:#52647a}header small{color:#bed0e5}#env{color:#82ecc3}nav{padding:22px 3%}main{margin:0 3%;display:grid;grid-template-columns:18% 29% 53%;border:1px solid #dae1eb;border-radius:12px;overflow:hidden;background:white;min-height:560px}section{min-width:0;padding:16px;border-right:1px solid #e1e6ef}h2{font-size:12px;text-transform:uppercase;letter-spacing:1.3px;color:#60748b;margin:5px 0 18px}.row{display:block;width:100%;text-align:left;border:none;padding:13px 10px;overflow-wrap:anywhere}.row small{display:block;margin-top:4px}.active{background:#e8f0ff;color:#194db8;font-weight:600}.primary{color:white;background:#245ccd;border-color:#245ccd}.danger{color:#b92d35}#editor{background:#18283e;color:#deebff;border-radius:9px;display:block;width:100%;min-height:340px;flex:1;resize:vertical;padding:20px;font:14px/1.75 Consolas,monospace;tab-size:2;border:0}section:last-child{display:flex;flex-direction:column;gap:14px;border:0}#search{width:100%;margin-bottom:12px}footer{padding:16px 3%;font-size:13px}#msg{color:#205b53;overflow-wrap:anywhere}#path{overflow-wrap:anywhere}#id{width:100%}[hidden]{display:none!important}#meter{font-variant-numeric:tabular-nums}a{color:#2354ae}#rows{max-height:430px;overflow:auto}@media(max-width:850px){main{grid-template-columns:36% 64%}section:last-child{grid-column:1/-1}header strong{margin-right:0}}
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: 0;
+        background: #f4f6fa;
+        color: #1e293b;
+        font: 14px "Segoe UI", sans-serif
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #d7dee8;
+        background: white;
+        border-radius: 7px;
+        padding: 9px 12px;
+        min-width: 0
+    }
+
+    button,
+    select {
+        cursor: pointer
+    }
+
+    button:hover {
+        filter: brightness(.95)
+    }
+
+    button:disabled {
+        opacity: .45;
+        cursor: default
+    }
+
+    header,
+    nav,
+    footer,
+    .bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap
+    }
+
+    header {
+        background: #122338;
+        color: white;
+        padding: 16px 3%
+    }
+
+    header select,
+    header button {
+        background: #20364f;
+        border-color: #405269
+    }
+
+    strong {
+        font-size: 22px;
+        letter-spacing: -1px;
+        margin-right: 20px
+    }
+
+    strong {
+        display: flex;
+        align-items: center;
+        gap: 8px
+    }
+
+    .grow {
+        flex: 1
+    }
+
+    small,
+    label {
+        font-size: 12px;
+        color: #52647a
+    }
+
+    header small {
+        color: #bed0e5
+    }
+
+    #env {
+        color: #82ecc3
+    }
+
+    nav {
+        padding: 22px 3%
+    }
+
+    main {
+        margin: 0 3%;
+        display: grid;
+        grid-template-columns: 18% 29% 53%;
+        border: 1px solid #dae1eb;
+        border-radius: 12px;
+        overflow: hidden;
+        background: white;
+        min-height: 560px
+    }
+
+    section {
+        min-width: 0;
+        padding: 16px;
+        border-right: 1px solid #e1e6ef
+    }
+
+    h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.3px;
+        color: #60748b;
+        margin: 5px 0 18px
+    }
+
+    .row {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: none;
+        padding: 13px 10px;
+        overflow-wrap: anywhere
+    }
+
+    .row small {
+        display: block;
+        margin-top: 4px
+    }
+
+    .active {
+        background: #e8f0ff;
+        color: #194db8;
+        font-weight: 600
+    }
+
+    .primary {
+        color: white;
+        background: #245ccd;
+        border-color: #245ccd
+    }
+
+    .danger {
+        color: #b92d35
+    }
+
+    #editor {
+        background: #18283e;
+        color: #deebff;
+        border-radius: 9px;
+        display: block;
+        width: 100%;
+        min-height: 340px;
+        flex: 1;
+        resize: vertical;
+        padding: 20px;
+        font: 14px/1.75 Consolas, monospace;
+        tab-size: 2;
+        border: 0
+    }
+
+    section:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        border: 0
+    }
+
+    #search {
+        width: 100%;
+        margin-bottom: 12px
+    }
+
+    footer {
+        padding: 16px 3%;
+        font-size: 13px
+    }
+
+    #msg {
+        color: #205b53;
+        overflow-wrap: anywhere
+    }
+
+    #path {
+        overflow-wrap: anywhere
+    }
+
+    #id {
+        width: 100%
+    }
+
+    [hidden] {
+        display: none !important
+    }
+
+    #meter {
+        font-variant-numeric: tabular-nums
+    }
+
+    a {
+        color: #2354ae
+    }
+
+    #rows {
+        max-height: 430px;
+        overflow: auto
+    }
+
+    @media(max-width:850px) {
+        main {
+            grid-template-columns: 36% 64%
+        }
+
+        section:last-child {
+            grid-column: 1/-1
+        }
+
+        header strong {
+            margin-right: 0
+        }
+    }
 </style>
-<header><strong><img src="firego.svg" alt="" width="32" height="36"> FireGo</strong><select id="profile" aria-label="Perfil"><option>Loja · Desenvolvimento</option><option>Loja · Produção</option></select><small id="db"></small><span class="grow"></span><b id="env"></b><button id="lock"></button></header>
-<nav><b id="path" class="grow"></b><button id="refresh">↻ Atualizar</button><button id="batch">Inserir lote</button><button id="add" class="primary">＋ Documento</button></nav>
-<main><section><h2>Coleções</h2><div id="cols"></div></section>
-<section><h2 id="count"></h2><input id="search" placeholder="Buscar ID na lista" aria-label="Buscar ID na lista"><div id="rows"></div></section>
-<section><div class="bar"><b id="title" class="grow"></b><button id="format">Formatar JSON</button></div>
-<input id="id" placeholder="ID opcional · vazio para gerar" aria-label="ID opcional" hidden>
-<div class="bar"><label for="mode">Operação</label><select id="mode" class="grow"></select></div>
-<textarea id="editor" spellcheck="false" aria-label="Conteúdo JSON"></textarea>
-<div class="bar"><button id="del" class="danger">Excluir</button><span class="grow"></span><button id="cancel">Cancelar</button><button id="save" class="primary">Salvar</button></div>
-<div id="msg" role="status"></div></section></main>
-<footer><b>Estimativa da sessão · simulação</b><span id="meter"></span><span class="grow"></span><small>Dados fictícios · alterações descartadas ao recarregar</small></footer>
+<header><strong><img src="firego.svg" alt="" width="32" height="36"> FireGo</strong><select id="profile"
+        aria-label="Perfil">
+        <option>Loja · Desenvolvimento</option>
+        <option>Loja · Produção</option>
+    </select><small id="db"></small><span class="grow"></span><b id="env"></b><button id="lock"></button></header>
+<nav><b id="path" class="grow"></b><button id="refresh">↻ Atualizar</button><button id="batch">Inserir
+        lote</button><button id="add" class="primary">＋ Documento</button></nav>
+<main>
+    <section>
+        <h2>Coleções</h2>
+        <div id="cols"></div>
+    </section>
+    <section>
+        <h2 id="count"></h2><input id="search" placeholder="Buscar ID na lista" aria-label="Buscar ID na lista">
+        <div id="rows"></div>
+    </section>
+    <section>
+        <div class="bar"><b id="title" class="grow"></b><button id="format">Formatar JSON</button></div>
+        <input id="id" placeholder="ID opcional · vazio para gerar" aria-label="ID opcional" hidden>
+        <div class="bar"><label for="mode">Operação</label><select id="mode" class="grow"></select></div>
+        <textarea id="editor" spellcheck="false" aria-label="Conteúdo JSON"></textarea>
+        <div class="bar"><button id="del" class="danger">Excluir</button><span class="grow"></span><button
+                id="cancel">Cancelar</button><button id="save" class="primary">Salvar</button></div>
+        <div id="msg" role="status"></div>
+    </section>
+</main>
+<footer><b>Estimativa da sessão · simulação</b><span id="meter"></span><span class="grow"></span><small>Dados fictícios
+        · alterações descartadas ao recarregar</small></footer>
 <script>
-const $=id=>document.getElementById(id), pretty=x=>JSON.stringify(x,null,2)
-const seed=()=>({produtos:new Map(['Câmera externa','Sensor de porta','Central Wi-Fi','Câmera interna','Teclado sem fio','Sirene','Sensor de fumaça'].map((nome,i)=>['prod-00'+(i+1),{nome,ativo:i!==3,estoque:12+i,preco:149.9+i,loja:'São Paulo'}])),lojas:new Map([['sp',{nome:'Paulista',cidade:'São Paulo'}],['rj',{nome:'Centro',cidade:'Rio de Janeiro'}]]),pedidos:new Map([['ped-012',{produto:'prod-001',quantidade:2}],['ped-013',{produto:'prod-004',quantidade:1}]])})
-const banks=[seed(),seed()]
-let bank,col,key,kind,locked,r=0,w=0,d=0,n=100
-const data=()=>bank[col], say=t=>$('msg').textContent=t
-function meter(){$('meter').textContent=r+(r===1?' leitura':' leituras')+' · '+w+(w===1?' escrita':' escritas')+' · '+d+(d===1?' exclusão':' exclusões')}
-function row(parent,name,selected,fn,detail){let b=document.createElement('button');b.className='row'+(selected?' active':'');b.textContent=name;b.onclick=fn;if(detail){let s=document.createElement('small');s.textContent=detail;b.append(s)}$(parent).append(b)}
-function list(){
- $('cols').replaceChildren();Object.keys(bank).forEach(c=>row('cols','▤  '+c,c===col,()=>openCol(c)))
- $('rows').replaceChildren();$('count').textContent='Documentos · '+data().size
- for(let [k,v] of data())if(k.includes($('search').value))row('rows',k,k===key,()=>{r++;show('edit',k)},typeof v.nome==='string'?v.nome:'')
- if(!$('rows').children.length)$('rows').textContent='Nenhum documento'
- meter()
-}
-function security(){
- let prod=$('profile').selectedIndex===1
- $('env').textContent=prod?'● Produção':'● Desenvolvimento';$('env').style.color=prod?'#ff9999':'#82ecc3'
- $('lock').textContent=locked?'Somente leitura · habilitar escrita':'Escrita ativa · bloquear'
- for(let id of ['save','del','batch','add'])$(id).disabled=locked||kind==='empty'
- $('add').disabled=$('batch').disabled=locked
- $('editor').readOnly=locked||kind==='empty'
-}
-function show(action,k){
- kind=action;key=k;let edit=kind==='edit',batch=kind==='batch',empty=kind==='empty'
- $('path').textContent='Explorador  /  '+col+(edit?'  /  '+k:'')
- $('title').textContent=edit?k:batch?'Novo lote':empty?'Coleção vazia':'Novo documento'
- $('id').hidden=kind!=='add';$('id').value='';$('del').hidden=!edit
- $('mode').replaceChildren(...(edit?['Atualizar parcialmente','Substituir documento']:batch?['IDs automáticos','IDs personalizados']:['Criar documento']).map(t=>new Option(t)))
- $('editor').value=empty?'':pretty(edit?data().get(k):batch?[{nome:'Produto A'},{nome:'Produto B'}]:{})
- $('save').textContent=edit?'Salvar alterações':batch?'Inserir lote':'Criar documento'
- say('JSON comum · números seguros. Sem conexão com o Firestore.');security();list()
-}
-function first(){let k=data().keys().next().value;show(k===undefined?'empty':'edit',k)}
-function openCol(c){col=c;$('search').value='';r+=Math.max(1,data().size);first()}
-function connect(){r=w=d=0;let i=$('profile').selectedIndex;bank=banks[i];locked=!!i;$('db').textContent=(i?'loja-prod':'loja-dev')+' / (default)';r+=2;openCol('produtos')}
-function parse(){return JSON.parse($('editor').value,(k,v)=>{if(typeof v==='number'&&(!Number.isFinite(v)||Math.abs(v)>Number.MAX_SAFE_INTEGER))throw Error('Número fora do intervalo desta simulação.');return v})}
-const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
-$('save').onclick=()=>{if(locked)return;try{
- let value=parse(),custom=$('mode').selectedIndex===1
- if(kind==='edit'){
- if(!obj(value))throw Error('Informe um objeto JSON.')
- data().set(key,custom?value:{...data().get(key),...value});w++;show('edit',key);say('Alterações salvas localmente.');return}
- let arr=kind==='batch'?value:[value]
- if(!Array.isArray(arr)||!arr.length||arr.length>100)throw Error('Use um array de 1 a 100 documentos.')
- let pending=new Map()
- arr.forEach((item,i)=>{
- let id=kind==='add'?$('id').value.trim():custom?item?.id:undefined
- let payload=custom?item?.data:item
- if(!custom&&!id){do{id='auto-'+(++n)}while(data().has(id)||pending.has(id))}
- if(!obj(payload)||typeof id!=='string'||!id.trim()||id.includes('/')||(custom&&Object.keys(item).length!==2))throw Error('Item '+(i+1)+' inválido. Confira o ID e os dados.')
- if(data().has(id)||pending.has(id))throw Error('ID repetido ou existente: '+id)
- pending.set(id,payload)})
- pending.forEach((v,k)=>data().set(k,v));w+=pending.size;$('search').value='';show('edit',[...pending.keys()][0]);say('Criados: '+[...pending.keys()].join(', '))
-}catch(e){say(e.message)}}
-$('mode').onchange=()=>{if(kind==='batch')say($('mode').selectedIndex?'Use [{"id":"p1","data":{"nome":"Produto"}}]':'Use [{"nome":"Produto"}]')}
-$('del').onclick=()=>{if(!locked&&confirm('Excluir '+$('db').textContent+' / '+col+'/'+key+'? As subcoleções permanecem.')){data().delete(key);d++;first();say('Documento excluído localmente.')}}
-$('lock').onclick=()=>{if(locked&&!confirm('Habilitar escrita simulada em '+$('db').textContent+' nesta sessão?'))return;locked=!locked;security()}
-$('format').onclick=()=>{try{$('editor').value=pretty(parse());say('JSON formatado localmente.')}catch(e){say(e.message)}}
-$('profile').onchange=connect;$('search').oninput=list;$('refresh').onclick=()=>openCol(col);$('cancel').onclick=first
-$('batch').onclick=()=>show('batch');$('add').onclick=()=>show('add');connect()
-</script></html>
+    const $ = id => document.getElementById(id), pretty = x => JSON.stringify(x, null, 2)
+    const seed = () => ({ produtos: new Map(['Câmera externa', 'Sensor de porta', 'Central Wi-Fi', 'Câmera interna', 'Teclado sem fio', 'Sirene', 'Sensor de fumaça'].map((nome, i) => ['prod-00' + (i + 1), { nome, ativo: i !== 3, estoque: 12 + i, preco: 149.9 + i, loja: 'São Paulo' }])), lojas: new Map([['sp', { nome: 'Paulista', cidade: 'São Paulo' }], ['rj', { nome: 'Centro', cidade: 'Rio de Janeiro' }]]), pedidos: new Map([['ped-012', { produto: 'prod-001', quantidade: 2 }], ['ped-013', { produto: 'prod-004', quantidade: 1 }]]) })
+    const banks = [seed(), seed()]
+    let bank, col, key, kind, locked, r = 0, w = 0, d = 0, n = 100
+    const data = () => bank[col], say = t => $('msg').textContent = t
+    function meter() { $('meter').textContent = r + (r === 1 ? ' leitura' : ' leituras') + ' · ' + w + (w === 1 ? ' escrita' : ' escritas') + ' · ' + d + (d === 1 ? ' exclusão' : ' exclusões') }
+    function row(parent, name, selected, fn, detail) { let b = document.createElement('button'); b.className = 'row' + (selected ? ' active' : ''); b.textContent = name; b.onclick = fn; if (detail) { let s = document.createElement('small'); s.textContent = detail; b.append(s) } $(parent).append(b) }
+    function list() {
+        $('cols').replaceChildren(); Object.keys(bank).forEach(c => row('cols', '▤  ' + c, c === col, () => openCol(c)))
+        $('rows').replaceChildren(); $('count').textContent = 'Documentos · ' + data().size
+        for (let [k, v] of data()) if (k.includes($('search').value)) row('rows', k, k === key, () => { r++; show('edit', k) }, typeof v.nome === 'string' ? v.nome : '')
+        if (!$('rows').children.length) $('rows').textContent = 'Nenhum documento'
+        meter()
+    }
+    function security() {
+        let prod = $('profile').selectedIndex === 1
+        $('env').textContent = prod ? '● Produção' : '● Desenvolvimento'; $('env').style.color = prod ? '#ff9999' : '#82ecc3'
+        $('lock').textContent = locked ? 'Somente leitura · habilitar escrita' : 'Escrita ativa · bloquear'
+        for (let id of ['save', 'del', 'batch', 'add']) $(id).disabled = locked || kind === 'empty'
+        $('add').disabled = $('batch').disabled = locked
+        $('editor').readOnly = locked || kind === 'empty'
+    }
+    function show(action, k) {
+        kind = action; key = k; let edit = kind === 'edit', batch = kind === 'batch', empty = kind === 'empty'
+        $('path').textContent = 'Explorador  /  ' + col + (edit ? '  /  ' + k : '')
+        $('title').textContent = edit ? k : batch ? 'Novo lote' : empty ? 'Coleção vazia' : 'Novo documento'
+        $('id').hidden = kind !== 'add'; $('id').value = ''; $('del').hidden = !edit
+        $('mode').replaceChildren(...(edit ? ['Atualizar parcialmente', 'Substituir documento'] : batch ? ['IDs automáticos', 'IDs personalizados'] : ['Criar documento']).map(t => new Option(t)))
+        $('editor').value = empty ? '' : pretty(edit ? data().get(k) : batch ? [{ nome: 'Produto A' }, { nome: 'Produto B' }] : {})
+        $('save').textContent = edit ? 'Salvar alterações' : batch ? 'Inserir lote' : 'Criar documento'
+        say('JSON comum · números seguros. Sem conexão com o Firestore.'); security(); list()
+    }
+    function first() { let k = data().keys().next().value; show(k === undefined ? 'empty' : 'edit', k) }
+    function openCol(c) { col = c; $('search').value = ''; r += Math.max(1, data().size); first() }
+    function connect() { r = w = d = 0; let i = $('profile').selectedIndex; bank = banks[i]; locked = !!i; $('db').textContent = (i ? 'loja-prod' : 'loja-dev') + ' / (default)'; r += 2; openCol('produtos') }
+    function parse() { return JSON.parse($('editor').value, (k, v) => { if (typeof v === 'number' && (!Number.isFinite(v) || Math.abs(v) > Number.MAX_SAFE_INTEGER)) throw Error('Número fora do intervalo desta simulação.'); return v }) }
+    const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x)
+    $('save').onclick = () => {
+        if (locked) return; try {
+            let value = parse(), custom = $('mode').selectedIndex === 1
+            if (kind === 'edit') {
+                if (!obj(value)) throw Error('Informe um objeto JSON.')
+                data().set(key, custom ? value : { ...data().get(key), ...value }); w++; show('edit', key); say('Alterações salvas localmente.'); return
+            }
+            let arr = kind === 'batch' ? value : [value]
+            if (!Array.isArray(arr) || !arr.length || arr.length > 100) throw Error('Use um array de 1 a 100 documentos.')
+            let pending = new Map()
+            arr.forEach((item, i) => {
+                let id = kind === 'add' ? $('id').value.trim() : custom ? item?.id : undefined
+                let payload = custom ? item?.data : item
+                if (!custom && !id) { do { id = 'auto-' + (++n) } while (data().has(id) || pending.has(id)) }
+                if (!obj(payload) || typeof id !== 'string' || !id.trim() || id.includes('/') || (custom && Object.keys(item).length !== 2)) throw Error('Item ' + (i + 1) + ' inválido. Confira o ID e os dados.')
+                if (data().has(id) || pending.has(id)) throw Error('ID repetido ou existente: ' + id)
+                pending.set(id, payload)
+            })
+            pending.forEach((v, k) => data().set(k, v)); w += pending.size; $('search').value = ''; show('edit', [...pending.keys()][0]); say('Criados: ' + [...pending.keys()].join(', '))
+        } catch (e) { say(e.message) }
+    }
+    $('mode').onchange = () => { if (kind === 'batch') say($('mode').selectedIndex ? 'Use [{"id":"p1","data":{"nome":"Produto"}}]' : 'Use [{"nome":"Produto"}]') }
+    $('del').onclick = () => { if (!locked && confirm('Excluir ' + $('db').textContent + ' / ' + col + '/' + key + '? As subcoleções permanecem.')) { data().delete(key); d++; first(); say('Documento excluído localmente.') } }
+    $('lock').onclick = () => { if (locked && !confirm('Habilitar escrita simulada em ' + $('db').textContent + ' nesta sessão?')) return; locked = !locked; security() }
+    $('format').onclick = () => { try { $('editor').value = pretty(parse()); say('JSON formatado localmente.') } catch (e) { say(e.message) } }
+    $('profile').onchange = connect; $('search').oninput = list; $('refresh').onclick = () => openCol(col); $('cancel').onclick = first
+    $('batch').onclick = () => show('batch'); $('add').onclick = () => show('add'); connect()
+</script>
+
+</html>
