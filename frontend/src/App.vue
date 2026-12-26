@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import Profiles from './connections/Profiles.vue'
 import { useDiagnostic } from './diagnostic'
+
+const page = ref('profiles')
 
 const { loading, result, read } = useDiagnostic()
 </script>
@@ -9,9 +13,13 @@ const { loading, result, read } = useDiagnostic()
     <div class="flex items-center gap-2 text-2xl font-bold tracking-tight">
       <img src="../../prototype/firego.svg" width="32" height="36" alt="">FireGo
     </div>
-    <span class="badge">Emulador local</span>
+    <nav class="flex gap-2" aria-label="Seções do FireGo">
+      <button class="header-tab" type="button" :aria-pressed="page === 'profiles'" @click="page = 'profiles'">Conexões</button>
+      <button class="header-tab" type="button" :aria-pressed="page === 'emulator'" @click="page = 'emulator'">Emulador local</button>
+    </nav>
   </header>
-  <main>
+  <Profiles v-show="page === 'profiles'" />
+  <main v-show="page === 'emulator'">
     <h1 class="text-3xl font-semibold tracking-tight">Diagnóstico de conexão</h1>
     <p class="mt-2 mb-6 text-slate-600">Verifique a leitura de um documento no Firestore Emulator.</p>
     <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">

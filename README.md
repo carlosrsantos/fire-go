@@ -1,6 +1,6 @@
 # FireGo
 
-Cliente desktop para Google Cloud Firestore, desenvolvido com Go, Wails, Vue e TypeScript. A primeira versão abre uma janela de diagnóstico no Windows e lê o documento `diagnostico/conexao` no Firestore Emulator. A aplicação aceita apenas o emulador local e dispensa credenciais reais.
+Cliente desktop para Google Cloud Firestore, desenvolvido com Go, Wails, Vue e TypeScript. A tela **Conexões** gerencia perfis e testa acesso ao Firestore. A aba **Emulador local** oferece um diagnóstico com dados fictícios.
 
 ## Preparar o ambiente
 
@@ -20,7 +20,11 @@ wails build
 
 O Wails gera os bindings, instala as dependências do frontend com `npm ci` quando necessário e compila a interface. O executável fica em `build\bin\FireGo.exe`. Em um checkout novo, faça o primeiro build antes de executar os testes Go ou compilar o frontend separadamente.
 
-## Executar e testar a leitura
+## Conectar ao Firestore
+
+Abra o FireGo em um terminal sem a variável `FIRESTORE_EMULATOR_HOST`. Em **Conexões**, clique em **Novo perfil**, selecione o JSON de uma conta de serviço e confirme o projeto. Informe o banco e o ambiente, depois use **Testar acesso**, **Salvar perfil** ou **Conectar sem salvar**. Testar e conectar fazem uma leitura no banco escolhido. Produção inicia em somente leitura. Consulte a [especificação da etapa 2](docs/specs/02-connections.md).
+
+## Executar e testar no emulador
 
 **Terminal 1 — iniciar o emulador.** Deixe o processo em execução. A porta 8080 precisa estar livre.
 
@@ -38,7 +42,7 @@ node scripts/check-emulator.cjs
 .\build\bin\FireGo.exe
 ```
 
-Clique em **Testar leitura**. O resultado esperado é **Leitura concluída** e `status = ok`. Abra o executável pelo terminal configurado para que ele receba a variável de ambiente.
+Abra a aba **Emulador local** e clique em **Testar leitura**. O resultado esperado é **Leitura concluída** e `status = ok`. Abra o executável pelo terminal configurado para que ele receba a variável de ambiente.
 
 Para desenvolver com recarga automática, substitua a última linha por `wails dev`. Use `Ctrl+C` no terminal correspondente para encerrar o modo de desenvolvimento ou o emulador.
 

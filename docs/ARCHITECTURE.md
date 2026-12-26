@@ -64,7 +64,7 @@ Contar buscas individuais, requisições de listagem de IDs, documentos retornad
 
 ### Conectar e trocar de perfil
 
-1. Pela proposta das ADRs 004 e 005, o Go abre o seletor nativo, valida a Service Account e apresenta projeto e banco para confirmação. Testa o acesso com uma leitura real. O perfil opcional em `connections.json` guarda metadados e o caminho original. Remover o perfil preserva o arquivo de credenciais.
+1. Segundo as ADRs 004 e 005, o Go abre o seletor nativo, valida a Service Account e apresenta projeto e banco para confirmação. Testa o acesso com uma leitura real. O perfil opcional em `connections.json` guarda metadados e o caminho original. Remover o perfil preserva o arquivo de credenciais.
 2. Ao trocar de perfil, invalidar a sessão anterior, revogar a escrita temporária, cancelar operações e fechar o cliente antes de ativar o próximo. Limpar seleção, páginas e editor. Se a nova conexão falhar, permanecer desconectado.
 3. A cada operação, conferir o ID e capturar o cliente e o contexto da mesma sessão sob uma trava curta. Liberar a trava antes da chamada de rede. Aplicar prazo de execução. O Vue descarta respostas de sessões antigas.
 
@@ -96,6 +96,6 @@ Antes de qualquer escrita, inclusive em lote, o Go confere a sessão e a políti
 
 ## Pontos para validação
 
-Antes de implementar a conexão, confirmar autenticação, persistência dos perfis e tratamento de ambientes sem classificação. A opção conservadora é iniciar esses ambientes em somente leitura.
+A [especificação da etapa 2](specs/02-connections.md) detalha a autenticação, os perfis e a segurança da sessão.
 
 Antes de liberar a edição, definir a semântica de mapas aninhados na atualização parcial e as proteções de versão e exclusão. Registrar as decisões aprovadas em [DECISIONS.md](DECISIONS.md).

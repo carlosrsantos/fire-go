@@ -43,7 +43,7 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 **Entrega.** Selecionar credenciais, testar acesso, salvar perfis e alternar entre projetos com o destino e a permissão de escrita visíveis.
 
-**Decidir antes da conexão.** Autenticação, confirmação do projeto e banco, conexão temporária, persistência dos perfis e política de ambientes sem classificação (ADRs 004, 005 e 010).
+**Especificação aprovada.** Ver [perfis e segurança da sessão](specs/02-connections.md) para os fluxos e as verificações.
 
 **Critérios de conclusão**
 

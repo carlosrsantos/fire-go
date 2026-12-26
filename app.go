@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/carlosrsantos/fire-go/internal/config"
 	"github.com/carlosrsantos/fire-go/internal/connection"
 	"github.com/carlosrsantos/fire-go/internal/explorer"
 	"google.golang.org/grpc/codes"
@@ -12,8 +13,9 @@ import (
 )
 
 type App struct {
-	ctx    context.Context
-	cancel context.CancelFunc
+	ctx      context.Context
+	cancel   context.CancelFunc
+	profiles profileState
 }
 
 type DiagnosticResult struct {
@@ -22,8 +24,14 @@ type DiagnosticResult struct {
 	Status  string `json:"status"`
 }
 
-func (a *App) startup(ctx context.Context) { a.ctx, a.cancel = context.WithCancel(ctx) }
-func (a *App) shutdown(context.Context)    { a.cancel() }
+func (a *App) startup(ctx context.Context) {
+	a.ctx, a.cancel = context.WithCancel(ctx)
+	a.profiles.store, a.profiles.storeErr = config.UserStore()
+}
+func (a *App) shutdown(context.Context) {
+	a.cancel()
+	a.profiles.sessions.Close()
+}
 
 func (a *App) TestEmulatorRead() DiagnosticResult {
 	ctx, cancel := context.WithTimeout(a.ctx, 5*time.Second)

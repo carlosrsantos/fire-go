@@ -1,6 +1,6 @@
 # FireGo — Guia de decisões arquiteturais
 
-**Versão:** 0.17 | **Data:** 2026-12-25 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
+**Versão:** 0.18 | **Data:** 2026-12-26 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
 
 ## 1. Objetivo
 Criar um cliente desktop gratuito e open source para Google Cloud Firestore, com navegação por coleções e documentos e inserção/edição amigável em JSON. Repositório: `fire-go`.
@@ -12,8 +12,8 @@ Criar um cliente desktop gratuito e open source para Google Cloud Firestore, com
 | ADR-001 | Aplicação desktop, não CLI | Definida |
 | ADR-002 | Go + TypeScript | Definida |
 | ADR-003 | Wails, Vue 3, Tailwind e Monaco Editor | Aceita (ADR-019) |
-| ADR-004 | Importar arquivo JSON de Service Account no MVP | Proposta |
-| ADR-005 | Persistir perfis em connections.json, sem copiar segredos | Proposta |
+| ADR-004 | Importar arquivo JSON de Service Account no MVP | Aceita |
+| ADR-005 | Persistir perfis em connections.json, sem copiar segredos | Aceita |
 | ADR-006 | SDK oficial Firestore para Go, sem servidor externo | Proposta |
 | ADR-007 | Paginação e suporte explícito a tipos Firestore | Proposta |
 | ADR-008 | Escritas protegidas contra sobrescrita acidental | Proposta |
@@ -38,9 +38,15 @@ Criar um cliente desktop gratuito e open source para Google Cloud Firestore, com
 Usar Wails para integrar Go e TypeScript; Vue 3 para UI, Tailwind para estilos e Monaco para edição JSON. Alternativas: Electron, Tauri e Avalonia. A escolha aproveita a stack definida e evita distribuir Chromium completo. Validar versão do Wails e requisitos do WebView antes da implementação.
 
 ### ADR-004 — Autenticação
+
+**Status:** aceita em 2026-12-26. Ver [especificação da etapa 2](specs/02-connections.md).
+
 Selecionar arquivo JSON de Service Account pelo diálogo nativo. Ler e validar no backend Go, identificar project_id, permitir confirmar o projeto e informar database ID (padrão `(default)`). Testar acesso com uma operação real de leitura; criar o cliente sozinho não comprova autorização. Não enviar o conteúdo das credenciais ao frontend. Usar SDK oficial e credenciais explicitamente selecionadas; não aceitar configurações arbitrárias de autenticação sem validação. ADC e OAuth ficam para avaliação futura. Chaves de Service Account são sensíveis e podem ser proibidas por políticas organizacionais; preferir credenciais de curta duração quando disponíveis.
 
 ### ADR-005 — Configuração local
+
+**Status:** aceita em 2026-12-26. Ver [especificação da etapa 2](specs/02-connections.md).
+
 Guardar metadados e caminho do arquivo original no diretório de configuração do usuário, obtido por `os.UserConfigDir()`. Não armazenar private_key, tokens ou o JSON de credenciais nesse arquivo. Permitir conexão temporária sem salvar perfil. Validar caminhos e tratar arquivos removidos. Gravar configurações atomicamente e restringir acesso conforme o sistema operacional. SQLite fica adiado até existir necessidade concreta.
 
 ```json
@@ -81,7 +87,7 @@ Aplicar política de leitura e escrita conforme ADR-010, também no backend. SDK
 
 **Consequências:** menor complexidade de gerenciamento de clientes e menor risco de operar no ambiente incorreto, ao custo de não permitir comparação simultânea entre projetos.
 
-**Detalhamento de implementação proposto:** cadastrar, editar, remover e testar perfis; conectar, desconectar e alternar; exibir projeto, banco e ambiente ativos; cancelar operações pendentes e encerrar o cliente anterior na troca; limpar a seleção e os dados da conexão anterior; impedir que respostas antigas ou escritas pendentes sejam direcionadas à nova conexão. A estratégia de persistência permanece sujeita à aprovação da ADR-005.
+**Detalhamento aprovado em 2026-12-26:** cadastrar, editar, remover e testar perfis; conectar, desconectar e alternar; exibir projeto, banco e ambiente ativos; cancelar operações pendentes e encerrar o cliente anterior na troca; limpar a seleção e os dados da conexão anterior; impedir que respostas antigas ou escritas pendentes sejam direcionadas à nova conexão. A ADR-005 define a persistência dos perfis.
 
 ### ADR-010 — Segurança dos ambientes
 **Status:** aceita em 2026-12-21.
@@ -94,7 +100,7 @@ Aplicar política de leitura e escrita conforme ADR-010, também no backend. SDK
 
 **Consequências:** menor risco de escrita acidental, com uma etapa adicional para alterações em produção. A classificação local do ambiente não substitui controles IAM.
 
-**Detalhamento proposto:** confirmação com identificação do projeto e banco; indicador persistente do modo de escrita; autorização mantida apenas em memória, nunca no perfil salvo. Ambientes não classificados devem iniciar somente leitura até classificação explícita (proposta a validar).
+**Detalhamento aprovado em 2026-12-26:** confirmação com identificação do projeto e banco; indicador persistente do modo de escrita; autorização mantida apenas em memória, nunca no perfil salvo. Ambientes não classificados ficam em somente leitura até classificação explícita. A opção do perfil **Sempre somente leitura** prevalece sobre o ambiente.
 
 ### ADR-011 — Inserção de documentos via JSON
 **Status:** escopo central aceito em 2026-12-21; detalhes técnicos abaixo propostos para validação.
@@ -308,7 +314,7 @@ Edição parcial e substituição completa, além de exclusão individual, integ
 - Testes unitários de configuração e codec; testes de integração com Firestore Emulator, sem credenciais reais; teste controlado de IAM em projeto de desenvolvimento.
 
 ## 5. Questões em aberto
-- Confirmar tratamento de ambientes não classificados e semântica de mapas aninhados na atualização parcial, precondições e confirmação de exclusão.
+- Confirmar semântica de mapas aninhados na atualização parcial, precondições e confirmação de exclusão.
 - Definir a estratégia de ADC/OAuth.
 - Definir licença open source e política de distribuição.
 
