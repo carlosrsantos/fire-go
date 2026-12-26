@@ -37,3 +37,13 @@ go.work.sum
 /.tools/
 /*-debug.log
 /.firebase/
+
+# Dependências e arquivos gerados pelo frontend e pelo Wails
+/frontend/node_modules/
+/frontend/dist/
+/frontend/wailsjs/
+/frontend/package.json.md5
+
+# Manter build/appicon.png e os recursos de build/windows/ no Git.
+/build/bin/
+/*-res.syso

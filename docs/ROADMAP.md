@@ -27,13 +27,15 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 **Entrega.** Abrir o FireGo no Windows e executar uma leitura de teste no emulador pela interface Vue, passando pelos bindings Wails e pelo SDK Go.
 
+**Concluída em 25/12/2026.** [Especificação e resultados da validação](specs/01-desktop-emulator.md).
+
 **Ambiente aprovado.** Seguir as [versões e os requisitos de desenvolvimento no Windows](WINDOWS.md) da ADR-019.
 
 **Critérios de conclusão**
 
-- [ ] Gerar o executável a partir de um checkout limpo seguindo instruções documentadas e abrir a janela no Windows.
-- [ ] Ler um registro conhecido no emulador. Com o emulador desligado, exibir uma falha compreensível sem recorrer a um banco real.
-- [ ] Executar os testes Go e o build do frontend. Verificar que os pacotes internos criados até aqui independem do Wails.
+- [x] Gerar o executável a partir de um checkout limpo seguindo instruções documentadas e abrir a janela no Windows.
+- [x] Ler um registro conhecido no emulador. Com o emulador desligado, exibir uma falha compreensível sem recorrer a um banco real.
+- [x] Executar os testes Go e o build do frontend. Verificar que os pacotes internos criados até aqui independem do Wails.
 
 **Cobertura** — RNF-01, RNF-08, RF-19.
 

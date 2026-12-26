@@ -1,6 +1,6 @@
-# FireGo — Etapa 1 · Aplicação desktop e emulador
+﻿# FireGo — Etapa 1 · Aplicação desktop e emulador
 
-**Versão 0.1 · 25/12/2026 · Proposta para revisão**
+**Versão 0.1 · Aprovada em 25/12/2026**
 
 ## 1. Entrega e limites
 
@@ -23,7 +23,7 @@ Exibir a marca FireGo, o indicador **Emulador local** e o destino fixo. Não sol
 
 Abrir a janela não inicia uma consulta. Cada clique aceito faz uma nova leitura pelo SDK. A interface permanece responsiva e impede tentativas simultâneas.
 
-## 3. Organização proposta
+## 3. Organização dos arquivos
 
 Seguir a [arquitetura aprovada](../ARCHITECTURE.md). Criar apenas os arquivos necessários para demonstrar o fluxo.
 
@@ -40,11 +40,11 @@ Manter o Wails fora de `internal/`. A interface não acessa o endpoint HTTP do e
 
 ## 4. Contrato e proteção do destino
 
-Proposta de binding Go sem parâmetros, `TestEmulatorRead() DiagnosticResult`. O frontend recebe `code` e `message` como strings. O campo `status` contém o valor lido apenas em caso de sucesso. O destino não é controlado pelo frontend.
+Contrato do binding Go sem parâmetros, `TestEmulatorRead() DiagnosticResult`. O frontend recebe `code` e `message` como strings. O campo `status` contém o valor lido apenas em caso de sucesso. O destino não é controlado pelo frontend.
 
 1. Exigir que `FIRESTORE_EMULATOR_HOST` seja exatamente `127.0.0.1:8080`, conforme [firebase.json](../../firebase.json). Rejeitar variável ausente, protocolo, porta diferente ou outro host antes de criar o cliente.
 2. Fixar projeto `demo-firego` e banco `(default)`. Não carregar credenciais, iniciar o emulador automaticamente ou tentar conexão alternativa.
-3. Criar um cliente por tentativa e fechá-lo ao terminar, inclusive em caso de erro. Propor prazo de cinco segundos para a operação, com cancelamento ao fechar a janela. A sessão reutilizável pertence à etapa 2.
+3. Criar um cliente por tentativa e fechá-lo ao terminar, inclusive em caso de erro. Aplicar prazo de cinco segundos para a operação, com cancelamento ao fechar a janela. A sessão reutilizável pertence à etapa 2.
 4. Ler o documento com o SDK Go. Só retornar sucesso quando o campo `status` for a string `ok`. Não registrar o conteúdo do documento nem expor erros brutos do SDK.
 
 | Código | Condição | Mensagem sugerida |
@@ -67,7 +67,7 @@ Se o próprio binding falhar, a interface deve sair do estado de carregamento e 
 
 ## 6. Roteiro de verificação após a implementação
 
-Usar dois terminais PowerShell na raiz, com as ferramentas de [desenvolvimento no Windows](../WINDOWS.md) disponíveis. Estes comandos descrevem o aceite futuro. O projeto Wails ainda não foi criado.
+Usar dois terminais PowerShell na raiz, com as ferramentas de [desenvolvimento no Windows](../WINDOWS.md) disponíveis. Execute os comandos na ordem indicada.
 
 **Terminal 1 — manter o emulador em execução**
 
@@ -94,11 +94,16 @@ O build Wails deve gerar os bindings antes de o frontend importá-los e produzir
 
 ### Critérios de conclusão
 
-- [ ] **Build limpo.** Gerar o executável sem depender de bindings ou arquivos de build anteriores. Abrir a janela no Windows e registrar a versão do sistema testado.
-- [ ] **Testes Go e frontend.** Confirmar que os comandos terminam com sucesso e que os pacotes internos não importam Wails.
-- [ ] **Destino inválido.** Cobrir por teste unitário variável ausente, host externo e porta incorreta. Confirmar que o cliente não é criado nesses casos.
-- [ ] **Dados.** Cobrir no emulador o documento válido, ausente e com campo inválido. Restaurar o registro válido ao terminar os testes.
-- [ ] **Fluxo completo.** Ler pela janela e conferir o valor retornado. O sucesso do script HTTP sozinho não satisfaz esse critério.
-- [ ] **Indisponibilidade e recuperação.** Parar o emulador no terminal 1, repetir a leitura e verificar que o sucesso anterior desaparece. Reiniciar o emulador, preparar o registro de novo e repetir a leitura sem reabrir o FireGo.
+- [x] **Build limpo.** Gerar o executável sem depender de bindings ou arquivos de build anteriores. Abrir a janela no Windows e registrar a versão do sistema testado.
+- [x] **Testes Go e frontend.** Confirmar que os comandos terminam com sucesso e que os pacotes internos não importam Wails.
+- [x] **Destino inválido.** Cobrir por teste unitário variável ausente, host externo e porta incorreta. Confirmar que o cliente não é criado nesses casos.
+- [x] **Dados.** Cobrir no emulador o documento válido, ausente e com campo inválido. Restaurar o registro válido ao terminar os testes.
+- [x] **Fluxo completo.** Ler pela janela e conferir o valor retornado. O sucesso do script HTTP sozinho não satisfaz esse critério.
+- [x] **Indisponibilidade e recuperação.** Parar o emulador no terminal 1, repetir a leitura e verificar que o sucesso anterior desaparece. Reiniciar o emulador, preparar o registro de novo e repetir a leitura sem reabrir o FireGo.
 
-Registrar os resultados na revisão da implementação. Manter os critérios do roteiro em aberto até concluir essas verificações.
+## 7. Resultado da validação · 25/12/2026
+
+- Windows 10 Home 22H2 x64, build 19045, WebView2 159.0.4402.78. O teste no Windows 11 continua pendente.
+- O build gerou `build/bin/FireGo.exe` na raiz e em uma cópia limpa dos arquivos versionados e novos, sem `node_modules`, bindings ou artefatos de compilação prévios. A cópia incluiu as alterações ainda sem commit.
+- Passaram o build do frontend, os testes unitários, os testes de integração com o emulador e `go vet ./...`. A inspeção com `go list -deps ./internal/...` confirmou a ausência de dependências do Wails nos pacotes internos.
+- Na mesma janela, a leitura exibiu `status = ok`, a parada do emulador produziu o aviso de indisponibilidade na porta 8080 e uma nova tentativa teve sucesso após reiniciar o emulador e restaurar o documento.

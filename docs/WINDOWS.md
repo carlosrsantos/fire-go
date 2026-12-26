@@ -4,7 +4,7 @@
 
 Para executar o aplicativo compilado, a referência aprovada é Windows 11 x64 com Microsoft Edge WebView2 Runtime Evergreen. Para desenvolver, instalar também Git, Go, Node.js com npm e a CLI do Wails. O JDK e a CLI do Firebase entram apenas nos testes com o emulador.
 
-O protótipo em `prototype/index.html` continua independente dessas ferramentas. O emulador está configurado em `firebase.json`. A criação do projeto Wails é o próximo passo.
+O protótipo em `prototype/index.html` continua independente dessas ferramentas. O emulador está configurado em `firebase.json`. O projeto Wails fica na raiz do repositório.
 
 ## 1. Versões de referência
 
@@ -60,13 +60,13 @@ O primeiro uso do npm e do emulador pode baixar dependências. O diagnóstico de
 
 ## 3. Primeiro build e leitura isolada
 
-Para testar o ambiente antes de criar o projeto Wails, execute `.\scripts\dev.ps1` e depois o comando abaixo com a porta 8080 livre. Ele inicia o emulador, grava e lê um documento fictício via HTTP local e encerra o processo. O teste pela interface Go/Vue continua pendente.
+Para testar o ambiente sem compilar o projeto Wails, execute `.\scripts\dev.ps1` e depois o comando abaixo com a porta 8080 livre. Ele inicia o emulador, grava e lê um documento fictício via HTTP local e encerra o processo. O teste pela interface Go/Vue continua pendente.
 
 ```powershell
 npx.cmd --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-firego "node scripts/check-emulator.cjs"
 ```
 
-Executar os passos restantes **após criar o projeto Wails**. Versionar `go.mod`, `go.sum`, `frontend/package.json`, `frontend/package-lock.json`, `wails.json` e `firebase.json`. Usar versões diretas exatas e configurar o Wails para instalar com `npm ci` e compilar com `npm run build`.
+Para reproduzir o build, manter versionados `go.mod`, `go.sum`, `frontend/package.json`, `frontend/package-lock.json`, `wails.json` e `firebase.json`. O primeiro `wails build` gera os bindings usados pelo TypeScript, instala as dependências com `npm ci` e compila o frontend.
 
 O emulador está configurado para escutar em `127.0.0.1:8080`. No primeiro terminal, iniciar somente o Firestore com o projeto fictício `demo-firego`.
 
@@ -78,11 +78,12 @@ No segundo terminal, definir o endereço sem protocolo antes de iniciar o proces
 
 ```powershell
 $env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run build
-go test ./...
+.\scripts\dev.ps1
 wails build
-wails dev
+go test ./...
+node scripts/check-emulator.cjs
+go test -tags=integration -count=1 ./...
+.\build\bin\FireGo.exe
 ```
 
 O modo de teste deve conferir o host local e usar o mesmo projeto `demo-firego` antes de criar o cliente. Se a variável estiver ausente ou apontar para outro destino, interromper o teste. Não usar credenciais reais nem tentar conexão alternativa.

@@ -2,7 +2,7 @@
 
 ## Estrutura do projeto
 
-O FireGo é um cliente desktop para Windows que permite acessar o Google Cloud Firestore. O repositório contém a documentação aprovada, um protótipo para navegador e a configuração do emulador local.
+O FireGo é um cliente desktop para Windows que permite acessar o Google Cloud Firestore. A etapa 1 implementa uma janela de diagnóstico que lê um documento no emulador local.
 
 - `prototype/index.html` reúne HTML, CSS, JavaScript e dados simulados. Mantenha `prototype/firego.svg` na mesma pasta.
 - Consulte as etapas em `docs/ROADMAP.md` e os critérios de aceite em `docs/REQUIREMENTS.md`. Antes de implementar uma proposta, verifique seu status em `docs/DECISIONS.md`.
@@ -18,7 +18,7 @@ Execute os comandos no PowerShell, a partir da raiz do repositório. Consulte `d
 - `Start-Process .\prototype\index.html` abre o protótipo no navegador padrão. Recarregue a página para restaurar os dados simulados.
 - `git diff --check` verifica problemas de espaçamento nas alterações ainda não preparadas para o commit. Após prepará-las, use `git diff --cached --check`.
 
-O protótipo dispensa compilação e instalação de dependências. O projeto ainda não tem configuração de build da aplicação desktop, execução de testes automatizados ou análise estática de código.
+O protótipo dispensa compilação e instalação de dependências. Para a aplicação desktop, execute `wails build` na raiz antes dos testes. Isso gera os bindings, compila o frontend e produz `build/bin/FireGo.exe`. Use `wails dev` para desenvolvimento local.
 
 ## Estilo de código e nomenclatura
 
@@ -30,7 +30,7 @@ Em Go, formate o código com `gofmt`. Use letras minúsculas nos nomes de pacote
 
 Ao alterar o protótipo, troque de perfil, verifique se produção inicia em modo somente leitura e confirme que a reconexão reinicia as estimativas da sessão. Teste um lote com IDs repetidos e confirme que nenhum documento foi inserido.
 
-Quando o módulo Go estiver disponível, escreva funções `TestXxx` em arquivos `*_test.go` ao lado do código testado e execute `go test ./...`. Use o Firestore Emulator nos testes de integração, sem credenciais reais. Reserve os testes de IAM para um projeto de desenvolvimento controlado. Nunca versione chaves de contas de serviço nem registre o conteúdo de documentos em logs.
+Escreva funções `TestXxx` em arquivos `*_test.go` ao lado do código testado e execute `go test ./...`. Com o Firestore Emulator ativo e `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`, execute `go test -tags=integration -count=1 ./...` sem credenciais reais. Reserve os testes de IAM para um projeto de desenvolvimento controlado. Nunca versione chaves de contas de serviço nem registre o conteúdo de documentos em logs.
 
 ## Commits e pull requests
 
