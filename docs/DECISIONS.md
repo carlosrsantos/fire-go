@@ -1,6 +1,6 @@
 # FireGo — Guia de decisões arquiteturais
 
-**Versão:** 0.18 | **Data:** 2026-12-26 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
+**Versão:** 0.19 | **Data:** 2026-12-26 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
 
 ## 1. Objetivo
 Criar um cliente desktop gratuito e open source para Google Cloud Firestore, com navegação por coleções e documentos e inserção/edição amigável em JSON. Repositório: `fire-go`.
@@ -193,7 +193,7 @@ Exemplo personalizado:
 
 **Decisão:** suportar coleções raiz e subcoleções, com lazy loading, paginação inicial de 50 documentos, breadcrumb com caminho completo e refresh manual. Permitir CRUD em qualquer nível e criação de coleção pela inserção de documento. Respeitar os limites do Firestore. Listeners em tempo real ficam fora do MVP.
 
-**Detalhamento técnico proposto:** usar cursores com ordenação estável, preservar o caminho completo e oferecer navegação até subcoleções de documentos pais inexistentes sem recriá-los. Validar essa navegação com o SDK oficial e testes de integração.
+**Detalhamento aprovado em 2026-12-26:** usar cursores com ordenação estável e preservar o caminho completo. Para acessar subcoleções de um pai inexistente, informar seu ID na coleção atual e listar as coleções filhas pelo caminho do pai. Ver a [especificação da etapa 3](specs/03-explorer.md).
 
 **Consequências:** menor volume de dados carregados inicialmente; necessidade de testes de caminhos aninhados, paginação e troca de conexão.
 
@@ -297,7 +297,7 @@ Edição parcial e substituição completa, além de exclusão individual, integ
 - Busca por ID exato, filtro simples e ordenação consultam o Firestore, não apenas os documentos da página atual; resultados são paginados.
 - Critério técnico proposto: índices ausentes geram mensagem compreensível sem criação automática.
 - Refresh manual atualiza os dados; não há listeners em tempo real.
-- Critério técnico proposto: acessar subcoleções de documentos pais inexistentes sem recriá-los.
+- Acessar subcoleções de documentos pais inexistentes pelo ID do pai, sem recriá-los.
 - JSON inválido ou tipo não suportado é rejeitado antes de escrever.
 - Tipos suportados preservam valor e tipo na leitura e escrita; strings de data não são convertidas implicitamente.
 - Inserção com ID existente não sobrescreve dados.

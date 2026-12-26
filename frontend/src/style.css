@@ -25,3 +25,31 @@ button:disabled { opacity: .65; cursor: wait; }
 .connections input:not([type="checkbox"]), .connections select {
   display: block; border: 1px solid #b8c8da; border-radius: 8px; padding: 8px; width: 100%; margin-top: 4px;
 }
+
+.explorer-view { width: min(94%, 1400px); margin: 26px auto; }
+.explorer-heading, .explorer-section-title, .explorer-crumbs, .explorer-pagination {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+.explorer-heading, .explorer-crumbs { margin-bottom: 12px; }
+.explorer-crumbs { justify-content: flex-start; }
+.explorer-crumbs button { max-width: 100%; overflow-wrap: anywhere; }
+.explorer-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) minmax(0, 1.5fr); gap: 12px; align-items: start; }
+.explorer-grid .connection-card { min-width: 0; padding: 14px; }
+.explorer-section-title { margin-bottom: 10px; }
+.explorer-section-title h2 { font-size: 16px; font-weight: 650; }
+.explorer-view button { font-size: 13px; padding: 6px 10px; }
+.explorer-rows { max-height: clamp(160px, calc(100vh - 438px), 470px); overflow-y: auto; }
+.explorer-row { display: block; width: 100%; text-align: left; color: #193757; background: transparent; overflow-wrap: anywhere; }
+.explorer-row:hover, .explorer-row[aria-current="true"] { background: #e6effa; color: #045db9; }
+.explorer-parent { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 0 3px 10px; font-size: 13px; overflow-wrap: anywhere; }
+.explorer-note { margin: 6px 0; font-size: 13px; }
+.explorer-parent-form { margin: 8px 0; font-size: 13px; }
+.explorer-parent-form label { display: block; margin-bottom: 4px; }
+.explorer-parent-form input { min-width: 0; flex: 1; padding: 5px 7px; border: 1px solid #b8c8da; border-radius: 6px; }
+.explorer-pagination { margin-top: 10px; font-size: 12px; }
+.explorer-path { margin-bottom: 6px; font: 13px Consolas, monospace; overflow-wrap: anywhere; }
+.document-editor { height: clamp(240px, calc(100vh - 400px), 540px); min-width: 0; border: 1px solid #d2dce9; border-radius: 8px; overflow: hidden; }
+@media (max-width: 820px) {
+  .explorer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .explorer-content { grid-column: 1 / -1; }
+}

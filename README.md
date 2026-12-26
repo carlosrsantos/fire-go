@@ -1,6 +1,6 @@
 # FireGo
 
-Cliente desktop para Google Cloud Firestore, desenvolvido com Go, Wails, Vue e TypeScript. A tela **Conexões** gerencia perfis e testa acesso ao Firestore. A aba **Emulador local** oferece um diagnóstico com dados fictícios.
+Cliente desktop para Google Cloud Firestore, desenvolvido com Go, Wails, Vue e TypeScript. A tela **Conexões** gerencia perfis e testa acesso ao Firestore. O **Explorador** navega por coleções e subcoleções e exibe documentos em FireGo Extended JSON. A aba **Emulador local** oferece uma sessão de teste com dados fictícios.
 
 ## Preparar o ambiente
 
@@ -47,6 +47,24 @@ Abra a aba **Emulador local** e clique em **Testar leitura**. O resultado espera
 Para desenvolver com recarga automática, substitua a última linha por `wails dev`. Use `Ctrl+C` no terminal correspondente para encerrar o modo de desenvolvimento ou o emulador.
 
 Se reiniciar o emulador, execute novamente `node scripts/check-emulator.cjs`. O script grava e confere o documento fictício no projeto `demo-firego`. A janela permite repetir a leitura sem reiniciar o FireGo.
+
+## Testar o explorador no emulador
+
+Com o Firestore Emulator ativo no primeiro terminal, prepare os dados fictícios e abra o executável atualizado em outro PowerShell na raiz do projeto.
+
+```powershell
+.\scripts\dev.ps1
+$env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
+node scripts/seed-explorer.cjs
+.\build\bin\FireGo.exe
+```
+
+1. Abra **Emulador local → Conectar ao emulador local**. O FireGo abre o **Explorador**.
+2. Selecione a coleção `explorador`. Passe para **Próxima** e confira `doc-051`. Volte com **Anterior**.
+3. Abra `doc-001` e clique em **Formatar JSON**. Confira `9007199254740993`, `42` e `42.0`. A formatação não incrementa o contador.
+4. Em **Abrir subcoleções por ID**, digite `pai-ausente`. Selecione **detalhes** na árvore e abra `filho`.
+
+O script prepara esses caminhos apenas no emulador local do projeto fictício `demo-firego`. Para testar uma sessão de desenvolvimento do Firestore, inicie o FireGo em um terminal sem `FIRESTORE_EMULATOR_HOST`, conecte usando seu perfil e abra **Explorador**. As leituras na nuvem podem gerar cobrança.
 
 ## Verificar alterações
 

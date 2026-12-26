@@ -60,15 +60,15 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 **Entrega.** Percorrer coleções e subcoleções, abrir um documento no Monaco e formatar seu conteúdo sem gravar alterações.
 
-**Decidir antes de fechar a navegação.** Como acessar pela árvore subcoleções de documentos pais inexistentes (ADR-017).
+**Concluída em 26/12/2026.** Ver [navegação e editor em modo de leitura](specs/03-explorer.md) para o acesso a subcoleções de pais inexistentes (ADR-017).
 
 **Critérios de conclusão**
 
-- [ ] Carregar a hierarquia sob demanda e mostrar o caminho completo. Em uma coleção estável com 51 documentos, obter 50 na primeira página e um na segunda, sem omissões ou repetições.
-- [ ] Alterar um documento externamente e confirmar a nova leitura após atualização manual. Trocar de perfil e verificar que páginas, seleção e editor anteriores desaparecem mesmo com respostas atrasadas.
-- [ ] Abrir o exemplo do Extended JSON com destaque de sintaxe. Formatar no Monaco mantendo `9007199254740993` exato e distinguindo `42` de `42.0`. Testar a serialização de todos os tipos suportados no Go.
+- [x] Carregar a hierarquia sob demanda e mostrar o caminho completo. Em uma coleção estável com 51 documentos, obter 50 na primeira página e um na segunda, sem omissões ou repetições.
+- [x] Alterar um documento externamente e confirmar a nova leitura após atualização manual. Trocar de perfil e verificar que páginas, seleção e editor anteriores desaparecem mesmo com respostas atrasadas.
+- [x] Abrir o exemplo do Extended JSON com destaque de sintaxe. Formatar no Monaco mantendo `9007199254740993` exato e distinguindo `42` de `42.0`. Testar a serialização de todos os tipos suportados no Go.
 
-- [ ] Conferir leituras de páginas e consultas vazias. Formatar JSON localmente não altera o total.
+- [x] Conferir leituras de páginas e consultas vazias. Formatar JSON localmente não altera o total.
 
 **Cobertura** — RF-20, RF-03, RF-06, RF-07, RF-10, RNF-04, RNF-06, RNF-07.
 

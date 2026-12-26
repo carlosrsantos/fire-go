@@ -6,7 +6,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build"
   },
-  "dependencies": {"vue": "3.5.48"},
+  "dependencies": {
+    "monaco-editor": "0.58.0",
+    "vue": "3.5.48"
+  },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-vue": "6.1.2",

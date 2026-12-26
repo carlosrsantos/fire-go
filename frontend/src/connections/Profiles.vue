@@ -6,20 +6,16 @@ import {
 } from '../../wailsjs/go/main/App'
 import type { connection, main } from '../../wailsjs/go/models'
 
-const environments: Record<string, { label: string; color: string }> = {
-  unclassified: { label: 'Não classificado', color: 'bg-slate-100 text-slate-700' },
-  development: { label: 'Desenvolvimento', color: 'bg-green-100 text-green-800' },
-  staging: { label: 'Homologação', color: 'bg-amber-100 text-amber-900' },
-  production: { label: 'Produção', color: 'bg-red-100 text-red-800' }
-}
-const environment = (key: string) => environments[key] ?? environments.unclassified
+import { environment, environments } from './environments'
+
+const session = defineModel<connection.SessionView>('session')
+const emit = defineEmits<{ action: [value: string] }>()
 const emptyProfile = (): main.ProfileInput => ({
   id: '', name: '', projectId: '', databaseId: '(default)', environment: 'unclassified',
   readOnly: false, credentialToken: ''
 })
 
 const profiles = ref<main.ProfileView[]>([])
-const session = ref<connection.SessionView>()
 const form = ref<main.ProfileInput>()
 const busy = ref('')
 const feedback = ref('')
@@ -29,7 +25,10 @@ const deleting = ref<main.ProfileView>()
 const approving = ref<connection.SessionView>()
 
 function showResult(result: main.ProfileResult) {
-  session.value = result.session
+  const next = result.session
+  const current = session.value
+  if (next && current?.id === next.id) next.reads = Math.max(current.reads, next.reads)
+  session.value = next
   failed.value = result.code !== 'ok'
   feedback.value = result.message
   return !failed.value
@@ -38,6 +37,7 @@ function showResult(result: main.ProfileResult) {
 async function run(action: string, job: () => Promise<void>) {
   if (busy.value) return
   busy.value = action
+  emit('action', action)
   feedback.value = ''
   failed.value = false
   try {
@@ -47,6 +47,7 @@ async function run(action: string, job: () => Promise<void>) {
     feedback.value = 'Falha na comunicação com o aplicativo. Tente novamente.'
   } finally {
     busy.value = ''
+    emit('action', '')
   }
 }
 
@@ -157,7 +158,7 @@ async function changeWrite(active: connection.SessionView, enable: boolean) {
           <div>
             <strong class="break-all">{{ session.projectId }} / {{ session.databaseId }}</strong>
             <div class="mt-2 flex flex-wrap gap-2 text-sm">
-              <span class="rounded-full px-3 py-1" :class="environment(session.environment).color">{{ environment(session.environment).label }}</span>
+              <span class="rounded-full px-3 py-1" :class="environment(session.environment).color">{{ session.emulator ? 'Emulador local' : environment(session.environment).label }}</span>
               <span class="rounded-full bg-slate-100 px-3 py-1 text-slate-700">{{ session.writeEnabled ? 'Escrita habilitada' : 'Somente leitura' }}</span>
             </div>
           </div>

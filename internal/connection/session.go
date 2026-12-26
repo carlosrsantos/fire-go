@@ -28,6 +28,7 @@ type Target struct {
 	DatabaseID  string
 	Environment string
 	ReadOnly    bool
+	Emulator    bool
 }
 
 type SessionView struct {
@@ -38,6 +39,7 @@ type SessionView struct {
 	Environment  string `json:"environment"`
 	WriteEnabled bool   `json:"writeEnabled"`
 	CanAuthorize bool   `json:"canAuthorize"`
+	Emulator     bool   `json:"emulator"`
 	Reads        int    `json:"reads"`
 	Writes       int    `json:"writes"`
 	Deletes      int    `json:"deletes"`
@@ -172,13 +174,27 @@ func (s *Sessions) Close() {
 func (s *Sessions) Snapshot() *SessionView {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	a := s.active
+	return sessionView(s.active)
+}
+
+// RecordReads contabiliza a leitura apenas enquanto a sessão correspondente estiver ativa.
+func (s *Sessions) RecordReads(id string, count int) *SessionView {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.active == nil || s.active.id != id {
+		return nil
+	}
+	s.active.reads += count
+	return sessionView(s.active)
+}
+
+func sessionView(a *Attempt) *SessionView {
 	if a == nil {
 		return nil
 	}
 	return &SessionView{ID: a.id, ProfileID: a.target.ProfileID, ProjectID: a.target.ProjectID, DatabaseID: a.target.DatabaseID,
 		Environment: a.target.Environment, WriteEnabled: a.writable(), CanAuthorize: a.target.Environment == Production && !a.target.ReadOnly,
-		Reads: a.reads}
+		Reads: a.reads, Emulator: a.target.Emulator}
 }
 
 func (s *Sessions) SetProductionWrite(id string, project string, database string, enabled bool) error {
