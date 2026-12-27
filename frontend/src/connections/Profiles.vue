@@ -27,7 +27,11 @@ const approving = ref<connection.SessionView>()
 function showResult(result: main.ProfileResult) {
   const next = result.session
   const current = session.value
-  if (next && current?.id === next.id) next.reads = Math.max(current.reads, next.reads)
+  if (next && current?.id === next.id) {
+    next.reads = Math.max(current.reads, next.reads)
+    next.writes = Math.max(current.writes, next.writes)
+    next.writeEstimateIncomplete ||= current.writeEstimateIncomplete
+  }
   session.value = next
   failed.value = result.code !== 'ok'
   feedback.value = result.message

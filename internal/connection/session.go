@@ -32,28 +32,31 @@ type Target struct {
 }
 
 type SessionView struct {
-	ID           string `json:"id"`
-	ProfileID    string `json:"profileId"`
-	ProjectID    string `json:"projectId"`
-	DatabaseID   string `json:"databaseId"`
-	Environment  string `json:"environment"`
-	WriteEnabled bool   `json:"writeEnabled"`
-	CanAuthorize bool   `json:"canAuthorize"`
-	Emulator     bool   `json:"emulator"`
-	Reads        int    `json:"reads"`
-	Writes       int    `json:"writes"`
-	Deletes      int    `json:"deletes"`
+	ID                      string `json:"id"`
+	ProfileID               string `json:"profileId"`
+	ProjectID               string `json:"projectId"`
+	DatabaseID              string `json:"databaseId"`
+	Environment             string `json:"environment"`
+	WriteEnabled            bool   `json:"writeEnabled"`
+	CanAuthorize            bool   `json:"canAuthorize"`
+	Emulator                bool   `json:"emulator"`
+	Reads                   int    `json:"reads"`
+	Writes                  int    `json:"writes"`
+	WriteEstimateIncomplete bool   `json:"writeEstimateIncomplete"`
+	Deletes                 int    `json:"deletes"`
 }
 
 // Attempt vincula a abertura e o contexto ao destino selecionado.
 type Attempt struct {
-	target     Target
-	id         string
-	ctx        context.Context
-	cancel     context.CancelFunc
-	client     *firestore.Client
-	authorized bool
-	reads      int
+	target                  Target
+	id                      string
+	ctx                     context.Context
+	cancel                  context.CancelFunc
+	client                  *firestore.Client
+	authorized              bool
+	reads                   int
+	writes                  int
+	writeEstimateIncomplete bool
 }
 
 func (s *Attempt) Context() context.Context { return s.ctx }
@@ -188,13 +191,28 @@ func (s *Sessions) RecordReads(id string, count int) *SessionView {
 	return sessionView(s.active)
 }
 
+// RecordWrite registra a confirmação ou a ausência de confirmação na sessão de origem.
+func (s *Sessions) RecordWrite(id string, confirmed bool) *SessionView {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.active == nil || s.active.id != id {
+		return nil
+	}
+	if confirmed {
+		s.active.writes++
+	} else {
+		s.active.writeEstimateIncomplete = true
+	}
+	return sessionView(s.active)
+}
+
 func sessionView(a *Attempt) *SessionView {
 	if a == nil {
 		return nil
 	}
 	return &SessionView{ID: a.id, ProfileID: a.target.ProfileID, ProjectID: a.target.ProjectID, DatabaseID: a.target.DatabaseID,
 		Environment: a.target.Environment, WriteEnabled: a.writable(), CanAuthorize: a.target.Environment == Production && !a.target.ReadOnly,
-		Reads: a.reads, Emulator: a.target.Emulator}
+		Reads: a.reads, Writes: a.writes, WriteEstimateIncomplete: a.writeEstimateIncomplete, Emulator: a.target.Emulator}
 }
 
 func (s *Sessions) SetProductionWrite(id string, project string, database string, enabled bool) error {

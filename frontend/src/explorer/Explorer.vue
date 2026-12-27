@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
-import { GetDocument, ListCollections, ListDocuments } from '../../wailsjs/go/main/App'
+import { CreateDocument, GetDocument, ListCollections, ListDocuments, ValidateNewDocument } from '../../wailsjs/go/main/App'
 import type { connection, explorer, main } from '../../wailsjs/go/models'
 import { formatJSON } from './format'
+import NewDocument from './NewDocument.vue'
 import { environment } from '../connections/environments'
 
 const props = defineProps<{ session?: connection.SessionView; active: boolean; connecting: boolean }>()
-const emit = defineEmits<{ estimate: [session: connection.SessionView]; connections: [] }>()
+const emit = defineEmits<{ estimate: [session: connection.SessionView]; notice: [result: main.CreateResult]; connections: [] }>()
 const DocumentEditor = defineAsyncComponent(() => import('./DocumentEditor.vue'))
 
 type Branch = { items: explorer.Item[]; cursor: string; loaded: boolean; busy: boolean; error: string }
@@ -29,6 +30,9 @@ const documentText = ref('')
 const documentBusy = ref(false)
 const documentError = ref('')
 const formatted = ref(false)
+const draft = ref<main.CreateInput>()
+const draftResult = ref<main.CreateResult>()
+const draftBusy = ref(false)
 let pageRequest = 0
 let documentRequest = 0
 const bridgeError = 'Falha na comunicação com o aplicativo. Tente novamente.'
@@ -44,6 +48,7 @@ function clearDocument() {
 }
 
 function reset() {
+  closeDraft()
   Object.keys(hierarchy).forEach(key => delete hierarchy[key])
   Object.keys(parents).forEach(key => delete parents[key])
   collection.value = ''
@@ -204,6 +209,94 @@ function openKnownParent() {
   parentID.value = ''
 }
 
+function closeDraft() {
+  draft.value = undefined
+  draftResult.value = undefined
+  draftBusy.value = false
+}
+
+function startDraft() {
+  const activeSession = props.session
+  if (!activeSession?.writeEnabled) return
+  draft.value = { sessionId: activeSession.id, collection: collection.value, idMode: 'auto', id: '', json: '{}' }
+}
+
+async function validateDraft(format = false) {
+  const current = draft.value
+  const activeSession = props.session
+  if (!current || !activeSession || draftBusy.value) return
+  draftBusy.value = true
+  draftResult.value = undefined
+  try {
+    const result = await ValidateNewDocument({ ...current })
+    if (draft.value !== current) return
+    if (format && result.code === 'ok') {
+      current.json = formatJSON(current.json)
+      result.message = 'JSON formatado.'
+    }
+    draftResult.value = result
+  } catch {
+    if (draft.value === current) draftResult.value = { code: 'unexpected', message: bridgeError, path: current.collection,
+      projectId: activeSession.projectId, databaseId: activeSession.databaseId }
+  } finally {
+    if (draft.value === current) draftBusy.value = false
+  }
+}
+
+async function submitDraft() {
+  const current = draft.value
+  const activeSession = props.session
+  if (!current || !activeSession?.writeEnabled || current.sessionId !== activeSession.id ||
+    props.connecting || draftBusy.value) return
+  const input = { ...current }
+  draftBusy.value = true
+  draftResult.value = undefined
+  let result: main.CreateResult
+  try {
+    result = await CreateDocument(input)
+  } catch {
+    const id = input.idMode === 'custom' ? input.id : undefined
+    result = {
+      code: 'unknown_result',
+      message: 'Resultado desconhecido. Confira o destino antes de fazer outra tentativa.',
+      projectId: activeSession.projectId, databaseId: activeSession.databaseId,
+      path: id ? input.collection + '/' + id : input.collection, id
+    }
+  }
+  if (!result.projectId) {
+    result.projectId = activeSession.projectId
+    result.databaseId = activeSession.databaseId
+  }
+  if (result.session) emit('estimate', result.session)
+  else if (result.code === 'unknown_result') emit('estimate', { ...activeSession, writeEstimateIncomplete: true })
+  if (draft.value === current) {
+    draftResult.value = result
+    draftBusy.value = false
+  }
+  if (!props.active || props.connecting || draft.value !== current) emit('notice', result)
+}
+
+function openCreated() {
+  const result = draftResult.value
+  const destination = draft.value?.collection
+  if (!result?.id || !destination || props.session?.id !== draft.value?.sessionId) return
+  // Usar o destino da operação, inclusive se o caminho do rascunho foi alterado após um erro.
+  const path = result.path
+  const collectionPath = path.slice(0, path.lastIndexOf('/'))
+  if (result.code === 'created') {
+    emit('notice', result)
+    const parentSeparator = collectionPath.lastIndexOf('/')
+    const parentPath = parentSeparator < 0 ? '' : collectionPath.slice(0, parentSeparator)
+    if (!hierarchy[parentPath]?.items.some(item => item.path === collectionPath)) {
+      if (!parentPath || hierarchy[parentPath]) void loadBranch(parentPath)
+      else showChildren(parentPath)
+    }
+  }
+  closeDraft()
+  if (collection.value !== collectionPath) selectCollection(collectionPath)
+  void openDocument(path)
+}
+
 function formatCurrent() {
   documentText.value = formatJSON(documentText.value)
   formatted.value = true
@@ -226,21 +319,26 @@ function goCrumb(path: string, isDoc: boolean) {
       <div>
         <h1 class="text-3xl font-semibold tracking-tight">Explorador</h1>
         <p v-if="session && !connecting" class="mt-1 text-sm text-slate-600">
-          {{ session.projectId }} / {{ session.databaseId }} · {{ session.emulator ? 'Emulador local' : environment(session.environment).label }} · Visualização
+          {{ session.projectId }} / {{ session.databaseId }} · {{ session.emulator ? 'Emulador local' : environment(session.environment).label }} · {{ session.writeEnabled ? 'Criação habilitada' : 'Somente leitura' }}
         </p>
       </div>
       <p v-if="session && !connecting" class="text-sm text-slate-600" aria-live="polite">
-        Estimativa da sessão · {{ session.reads }} {{ session.reads === 1 ? 'leitura' : 'leituras' }}
+        Estimativa da sessão · {{ session.reads }} {{ session.reads === 1 ? 'leitura' : 'leituras' }} · {{ session.writes }} {{ session.writes === 1 ? 'escrita' : 'escritas' }}
       </p>
     </div>
+    <p v-if="session?.writeEstimateIncomplete" class="explorer-note failure" role="status">A estimativa de escritas pode estar incompleta.</p>
     <div v-if="connecting" class="connection-card" role="status">Conectando…</div>
     <div v-else-if="!session" class="connection-card flex flex-wrap items-center justify-between gap-3">
       <p>Conecte a um perfil para navegar pelos documentos.</p>
       <button type="button" @click="emit('connections')">Abrir conexões</button>
     </div>
+    <NewDocument v-else-if="draft" v-model="draft" :session="session" :busy="draftBusy"
+      :result="draftResult" :active="active" @close="closeDraft" @validate="validateDraft()"
+      @format="validateDraft(true)" @create="submitDraft" @open="openCreated" />
     <template v-else>
       <nav class="explorer-crumbs" aria-label="Caminho no Firestore">
         <button class="secondary" type="button" @click="collection = ''; pageRequest++; clearDocument()">Raiz</button>
+        <button v-if="session.writeEnabled" type="button" @click="startDraft">Novo documento</button>
         <template v-for="crumb in breadcrumbs" :key="crumb.path">
           <span aria-hidden="true">/</span>
           <button class="secondary" type="button" :title="crumb.path" @click="goCrumb(crumb.path, crumb.document)">{{ crumb.label }}</button>

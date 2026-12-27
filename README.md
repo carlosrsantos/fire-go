@@ -1,6 +1,6 @@
 # FireGo
 
-Cliente desktop para Google Cloud Firestore, desenvolvido com Go, Wails, Vue e TypeScript. A tela **Conexões** gerencia perfis e testa acesso ao Firestore. O **Explorador** navega por coleções e subcoleções e exibe documentos em FireGo Extended JSON. A aba **Emulador local** oferece uma sessão de teste com dados fictícios.
+Cliente desktop para Google Cloud Firestore, desenvolvido com Go, Wails, Vue e TypeScript. A tela **Conexões** gerencia perfis e testa acesso ao Firestore. O **Explorador** navega por coleções e subcoleções e permite visualizar e criar documentos em FireGo Extended JSON. A aba **Emulador local** oferece uma sessão de teste com dados fictícios.
 
 ## Preparar o ambiente
 
@@ -65,6 +65,29 @@ node scripts/seed-explorer.cjs
 4. Em **Abrir subcoleções por ID**, digite `pai-ausente`. Selecione **detalhes** na árvore e abra `filho`.
 
 O script prepara esses caminhos apenas no emulador local do projeto fictício `demo-firego`. Para testar uma sessão de desenvolvimento do Firestore, inicie o FireGo em um terminal sem `FIRESTORE_EMULATOR_HOST`, conecte usando seu perfil e abra **Explorador**. As leituras na nuvem podem gerar cobrança.
+
+## Testar a criação individual
+
+Mantenha o emulador em execução, como no teste anterior. No segundo PowerShell, abra o FireGo atualizado com o host local.
+
+```powershell
+.\scripts\dev.ps1
+$env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
+.\build\bin\FireGo.exe
+```
+
+1. Abra **Emulador local → Conectar ao emulador para testar escrita**. Em **Explorador**, selecione **Novo documento**.
+2. Informe a coleção `etapa4_teste`, escolha **ID personalizado** e digite `primeiro`. Cole este exemplo no Monaco.
+
+   ```json
+   {"nome":"Teste local","exato":9007199254740993,"valor":42.0,"criado":{"$timestamp":"2026-12-25T13:30:00Z"}}
+   ```
+
+3. Use **Validar** e **Formatar JSON**. A contagem de operações deve permanecer igual. Clique em **Criar documento** e confira uma escrita confirmada. Use **Abrir documento criado** e confirme que o inteiro e o double foram preservados.
+4. Repita a criação com a mesma coleção e o mesmo ID, alterando `nome`. Confira o aviso de ID ocupado e use **Conferir documento** para ver o valor original.
+5. Para testar ID automático, crie outro documento em `etapa4_teste/primeiro/filhos`. Para testar somente leitura, reconecte com **Conectar ao emulador local** e confira que a ação **Novo documento** desaparece.
+
+Para validar IAM no projeto de desenvolvimento da etapa 2, abra o FireGo em um terminal sem `FIRESTORE_EMULATOR_HOST`. Conecte com a conta que tem somente **Cloud Datastore Viewer**, configure o perfil como **Desenvolvimento** sem a restrição **Sempre somente leitura** e tente criar um documento de teste. A leitura deve funcionar e a criação deve retornar permissão negada. Esse teste usa o Firestore real.
 
 ## Verificar alterações
 

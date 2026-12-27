@@ -30,7 +30,10 @@ type DocumentView struct {
 	Version string `json:"version"`
 }
 
-func (a *App) ConnectEmulator() ProfileResult {
+func (a *App) ConnectEmulator() ProfileResult           { return a.connectEmulator(false) }
+func (a *App) ConnectEmulatorForWriting() ProfileResult { return a.connectEmulator(true) }
+
+func (a *App) connectEmulator(write bool) ProfileResult {
 	if os.Getenv("FIRESTORE_EMULATOR_HOST") != connection.EmulatorHost {
 		result := a.response(connection.ErrInvalidHost)
 		result.Code = "invalid_host"
@@ -41,7 +44,7 @@ func (a *App) ConnectEmulator() ProfileResult {
 	state.mu.Lock()
 	candidate, err := state.sessions.Begin(a.ctx, connection.Target{
 		ProjectID: connection.DemoProject, DatabaseID: "(default)",
-		Environment: connection.Development, ReadOnly: true, Emulator: true,
+		Environment: connection.Development, ReadOnly: !write, Emulator: true,
 	})
 	state.mu.Unlock()
 	if err != nil {

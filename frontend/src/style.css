@@ -53,3 +53,12 @@ button:disabled { opacity: .65; cursor: wait; }
   .explorer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   .explorer-content { grid-column: 1 / -1; }
 }
+
+.explorer-new { max-width: 950px; }
+.explorer-new-fields { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.explorer-new-fields label { flex: 1 1 185px; font-size: 14px; font-weight: 600; }
+.explorer-new-fields input, .explorer-new-fields select {
+  display: block; width: 100%; margin-top: 4px; padding: 8px;
+  border: 1px solid #b8c8da; border-radius: 8px; font-weight: 400;
+}
+.write-notice { width: min(94%, 950px); margin: 14px auto; display: flex; align-items: center; gap: 12px; justify-content: space-between; }

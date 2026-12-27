@@ -76,12 +76,14 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 **Entrega.** Editar JSON, validar, inserir um documento com ID automático ou informado e relê-lo no destino escolhido.
 
+**Implementada em 27/12/2026.** Ver [criação individual pelo editor](specs/04-create-document.md) para os resultados do emulador e o teste de IAM pendente.
+
 **Critérios de conclusão**
 
-- [ ] Criar documentos em coleção nova e em subcoleção. Exibir o ID gravado. Repetir um ID existente e confirmar que o original permanece intacto.
-- [ ] Gravar e reler no emulador o exemplo completo do Extended JSON. Comparar tipos e valores, incluindo limites numéricos, chaves escapadas e valores especiais. Rejeitar JSON inválido e tipos sem representação segura antes do envio.
+- [x] Criar documentos em coleção nova e em subcoleção. Exibir o ID gravado. Repetir um ID existente e confirmar que o original permanece intacto.
+- [x] Gravar e reler no emulador o exemplo completo do Extended JSON. Comparar tipos e valores, incluindo limites numéricos, chaves escapadas e valores especiais. Rejeitar JSON inválido e tipos sem representação segura antes do envio.
 - [ ] Chamar a escrita diretamente pelo backend em sessão somente leitura e confirmar o bloqueio. Verificar em desenvolvimento que uma negativa de IAM prevalece mesmo com escrita local habilitada.
-- [ ] Simular perda de confirmação e troca de perfil durante o envio. Informar resultado desconhecido, destino original e ID disponível, sem repetir a criação com outro ID nem redirecionar a operação.
+- [x] Simular perda de confirmação e troca de perfil durante o envio. Informar resultado desconhecido, destino original e ID disponível, sem repetir a criação com outro ID nem redirecionar a operação.
 
 **Cobertura** — RF-05, RF-06, RF-10, RF-11, RF-12, RF-18, RF-19, RNF-03, RNF-04, RNF-06.
 

@@ -4,7 +4,7 @@
 
 O FireGo é um cliente desktop gratuito e de código aberto para navegar pelo Google Cloud Firestore e gerenciar documentos em JSON. O fluxo principal é conectar ao banco desejado, localizar uma coleção, validar os dados e inserir um documento ou um lote sem sobrescrever dados existentes.
 
-Este documento consolida o [registro de decisões, versão 0.19](DECISIONS.md) e a [arquitetura aprovada](ARCHITECTURE.md). Cada requisito tem um identificador e um critério de aceite observável. As referências a ADRs incluem o contexto das propostas. Os detalhes que ainda dependem de decisão estão na seção 4.
+Este documento consolida o [registro de decisões, versão 0.20](DECISIONS.md) e a [arquitetura aprovada](ARCHITECTURE.md). Cada requisito tem um identificador e um critério de aceite observável. As referências a ADRs incluem o contexto das propostas. Os detalhes que ainda dependem de decisão estão na seção 4.
 
 ## 1. Requisitos funcionais
 

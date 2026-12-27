@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ConnectEmulator } from '../wailsjs/go/main/App'
-import type { connection } from '../wailsjs/go/models'
+import { ConnectEmulator, ConnectEmulatorForWriting } from '../wailsjs/go/main/App'
+import type { connection, main } from '../wailsjs/go/models'
 import Explorer from './explorer/Explorer.vue'
 import Profiles from './connections/Profiles.vue'
 import { useDiagnostic } from './diagnostic'
@@ -11,21 +11,27 @@ const session = ref<connection.SessionView>()
 const profileAction = ref('')
 const localBusy = ref(false)
 const localError = ref('')
+const writeNotice = ref<main.CreateResult>()
 const connecting = computed(() => profileAction.value === 'connect' || localBusy.value)
 
 function updateEstimate(next: connection.SessionView) {
   const current = session.value
-  if (current?.id === next.id && next.reads > current.reads) {
-    session.value = { ...current, reads: next.reads }
+  if (current?.id === next.id) {
+    session.value = {
+      ...current,
+      reads: Math.max(current.reads, next.reads),
+      writes: Math.max(current.writes, next.writes),
+      writeEstimateIncomplete: current.writeEstimateIncomplete || next.writeEstimateIncomplete
+    }
   }
 }
 
-async function connectLocal() {
+async function connectLocal(write: boolean) {
   if (profileAction.value || localBusy.value) return
   localBusy.value = true
   localError.value = ''
   try {
-    const response = await ConnectEmulator()
+    const response = await (write ? ConnectEmulatorForWriting() : ConnectEmulator())
     session.value = response.session
     if (response.code === 'ok') page.value = 'explorer'
     else localError.value = response.message
@@ -50,9 +56,16 @@ const { loading, result, read } = useDiagnostic()
       <button class="header-tab" type="button" :aria-pressed="page === 'emulator'" @click="page = 'emulator'">Emulador local</button>
     </nav>
   </header>
+  <div v-if="writeNotice" class="write-notice connection-card" role="status">
+    <div>
+      <p>{{ writeNotice.message }}</p>
+      <p class="explorer-path">{{ writeNotice.projectId }} / {{ writeNotice.databaseId }} / {{ writeNotice.path }}</p>
+    </div>
+    <button class="secondary" type="button" @click="writeNotice = undefined">Dispensar</button>
+  </div>
   <Profiles v-show="page === 'profiles'" v-model:session="session" :inert="localBusy" @action="profileAction = $event" />
   <Explorer v-show="page === 'explorer'" :active="page === 'explorer'" :session="session" :connecting="connecting"
-    @estimate="updateEstimate" @connections="page = 'profiles'" />
+    @estimate="updateEstimate" @notice="writeNotice = $event" @connections="page = 'profiles'" />
   <main v-show="page === 'emulator'">
     <h1 class="text-3xl font-semibold tracking-tight">Diagnóstico de conexão</h1>
     <p class="mt-2 mb-6 text-slate-600">Verifique a leitura de um documento no Firestore Emulator.</p>
@@ -78,8 +91,8 @@ const { loading, result, read } = useDiagnostic()
       </div>
     </section>
     <div class="mt-5 flex flex-wrap items-center gap-3">
-      <button type="button" :disabled="!!profileAction || localBusy" @click="connectLocal">{{ localBusy ? 'Conectando…' : 'Conectar ao emulador local' }}</button>
-      <p class="text-sm text-slate-600">Sessão local somente leitura</p>
+      <button type="button" :disabled="!!profileAction || localBusy" @click="connectLocal(false)">{{ localBusy ? 'Conectando…' : 'Conectar ao emulador local' }}</button>
+      <button class="secondary" type="button" :disabled="!!profileAction || localBusy" @click="connectLocal(true)">Conectar ao emulador para testar escrita</button>
     </div>
     <p v-if="localError" class="mt-3 text-sm failure" role="status">{{ localError }}</p>
   </main>

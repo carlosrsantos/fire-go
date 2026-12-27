@@ -1,6 +1,6 @@
 # FireGo — Guia de decisões arquiteturais
 
-**Versão:** 0.19 | **Data:** 2026-12-26 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
+**Versão:** 0.20 | **Data:** 2026-12-27 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
 
 ## 1. Objetivo
 Criar um cliente desktop gratuito e open source para Google Cloud Firestore, com navegação por coleções e documentos e inserção/edição amigável em JSON. Repositório: `fire-go`.
@@ -74,7 +74,7 @@ Frontend Vue/TypeScript → bindings Wails → serviços Go → SDK `cloud.googl
 Listar coleções raiz e documentos paginados; usar cursor, limite e ordenação estável. Subcoleções integram o MVP conforme ADR-017. JSON comum não preserva todos os tipos: timestamp, referência, geopoint, bytes e distinção inteiro/double. Usar `json.Decoder.UseNumber` e conversão explícita com validação de limites; definir representação tipada antes de habilitar edição de documentos existentes. Não converter silenciosamente tipos desconhecidos. Firestore cobra operações conforme seu modelo de preços.
 
 ### ADR-008 — Segurança de escrita
-Aplicar política de leitura e escrita conforme ADR-010, também no backend. SDK de servidor usa IAM, não Firebase Security Rules. Usar menor privilégio. Inserção com ID explícito via Create para falhar se já existir; ID automático via Add. Edição no MVP com proposta de precondição de versão/LastUpdateTime para evitar perda de atualização. Confirmar operações destrutivas e destacar projeto/banco/ambiente. Não versionar credenciais; incluir padrões apropriados no .gitignore sem excluir exemplos seguros.
+Aplicar política de leitura e escrita conforme ADR-010, também no backend. SDK de servidor usa IAM, não Firebase Security Rules. Usar menor privilégio. A criação individual usa Create com ambos os modos de ID e falha se o caminho já estiver ocupado. Para o modo automático, o Go gera o ID antes do envio. Edição no MVP com proposta de precondição de versão/LastUpdateTime para evitar perda de atualização. Confirmar operações destrutivas e destacar projeto/banco/ambiente. Não versionar credenciais; incluir padrões apropriados no .gitignore sem excluir exemplos seguros.
 
 ### ADR-009 — Gerenciamento de conexões
 **Status:** aceita em 2026-12-21.
@@ -109,7 +109,9 @@ Aplicar política de leitura e escrita conforme ADR-010, também no backend. SDK
 
 **Decisão:** incluir no MVP inserção com ID automático, ID personalizado e inserção em lote por array JSON. Validar JSON antes da escrita, oferecer formatação e destaque de sintaxe, e não sobrescrever silenciosamente documentos existentes.
 
-**Detalhamento proposto:** usar Add ou Create com ID gerado para inserção automática e Create para ID explícito. No lote, validar todos os itens antes de enviar; usar um lote atômico por operação conforme ADR-012, com limite conservador de 100 documentos e respeito aos limites de tamanho do Firestore. Rejeitar lotes maiores no MVP em vez de dividir silenciosamente. Usar WriteBatch.Create com referências geradas para IDs automáticos. Não repetir automaticamente uma operação de resultado incerto com novos IDs. Exibir destino, quantidade, resultado e IDs gerados. Aplicar ADR-010 no backend. Formato de IDs conforme ADR-013; representação de tipos nativos conforme ADR-014.
+**Criação individual aprovada em 2026-12-27.** Usar Create com ID informado ou gerado antes do envio. Se a confirmação se perder, exibir destino e ID para conferência. Ver a [especificação da etapa 4](specs/04-create-document.md).
+
+**Detalhamento proposto para lote:** validar todos os itens antes de enviar; usar um lote atômico por operação conforme ADR-012, com limite conservador de 100 documentos e respeito aos limites de tamanho do Firestore. Rejeitar lotes maiores no MVP em vez de dividir silenciosamente. Usar WriteBatch.Create com referências geradas para IDs automáticos. Não repetir automaticamente uma operação de resultado incerto com novos IDs. Exibir destino, quantidade, resultado e IDs gerados. Aplicar ADR-010 no backend. Formato de IDs conforme ADR-013; representação de tipos nativos conforme ADR-014.
 
 **Consequências:** menos operações manuais e maior produtividade; exige validação, controle de limites e tratamento explícito de falhas e resultados incertos.
 
