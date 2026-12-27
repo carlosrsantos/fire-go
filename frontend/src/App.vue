@@ -11,7 +11,7 @@ const session = ref<connection.SessionView>()
 const profileAction = ref('')
 const localBusy = ref(false)
 const localError = ref('')
-const writeNotice = ref<main.CreateResult>()
+const writeNotice = ref<main.CreateResult | main.BatchResult>()
 const connecting = computed(() => profileAction.value === 'connect' || localBusy.value)
 
 function updateEstimate(next: connection.SessionView) {
@@ -60,6 +60,9 @@ const { loading, result, read } = useDiagnostic()
     <div>
       <p>{{ writeNotice.message }}</p>
       <p class="explorer-path">{{ writeNotice.projectId }} / {{ writeNotice.databaseId }} / {{ writeNotice.path }}</p>
+      <ol v-if="'ids' in writeNotice && writeNotice.ids?.length" class="batch-ids" aria-label="IDs do lote anterior">
+        <li v-for="id in writeNotice.ids" :key="id">{{ id }}</li>
+      </ol>
     </div>
     <button class="secondary" type="button" @click="writeNotice = undefined">Dispensar</button>
   </div>

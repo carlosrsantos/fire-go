@@ -191,15 +191,15 @@ func (s *Sessions) RecordReads(id string, count int) *SessionView {
 	return sessionView(s.active)
 }
 
-// RecordWrite registra a confirmação ou a ausência de confirmação na sessão de origem.
-func (s *Sessions) RecordWrite(id string, confirmed bool) *SessionView {
+// RecordWrites registra criações confirmadas ou uma confirmação perdida na sessão de origem.
+func (s *Sessions) RecordWrites(id string, count int, confirmed bool) *SessionView {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.active == nil || s.active.id != id {
 		return nil
 	}
 	if confirmed {
-		s.active.writes++
+		s.active.writes += count
 	} else {
 		s.active.writeEstimateIncomplete = true
 	}

@@ -1,6 +1,6 @@
 # FireGo
 
-Cliente desktop para Google Cloud Firestore, desenvolvido com Go, Wails, Vue e TypeScript. A tela **Conexões** gerencia perfis e testa acesso ao Firestore. O **Explorador** navega por coleções e subcoleções e permite visualizar e criar documentos em FireGo Extended JSON. A aba **Emulador local** oferece uma sessão de teste com dados fictícios.
+Cliente desktop para Google Cloud Firestore, desenvolvido com Go, Wails, Vue e TypeScript. A tela **Conexões** gerencia perfis e testa acesso ao Firestore. O **Explorador** navega por coleções e subcoleções e permite visualizar e criar documentos em FireGo Extended JSON, individualmente ou em lote. A aba **Emulador local** oferece uma sessão de teste com dados fictícios.
 
 ## Preparar o ambiente
 
@@ -88,6 +88,32 @@ $env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
 5. Para testar ID automático, crie outro documento em `etapa4_teste/primeiro/filhos`. Para testar somente leitura, reconecte com **Conectar ao emulador local** e confira que a ação **Novo documento** desaparece.
 
 Para validar IAM no projeto de desenvolvimento da etapa 2, abra o FireGo em um terminal sem `FIRESTORE_EMULATOR_HOST`. Conecte com a conta que tem somente **Cloud Datastore Viewer**, configure o perfil como **Desenvolvimento** sem a restrição **Sempre somente leitura** e tente criar um documento de teste. A leitura deve funcionar e a criação deve retornar permissão negada. Esse teste usa o Firestore real.
+
+## Testar a inserção em lote
+
+Inicie o emulador e abra o FireGo como no [teste de criação individual](#testar-a-criação-individual). Em **Emulador local**, escolha **Conectar ao emulador para testar escrita**.
+
+1. No **Explorador**, clique em **Novo lote**, informe a coleção `etapa5_teste` e escolha **IDs personalizados**. Cole o array abaixo.
+
+   ```json
+   [
+     {"id":"camera-01","data":{"nome":"Câmera","serie":9007199254740993}},
+     {"id":"sensor-01","data":{"nome":"Sensor","ganho":42.0}}
+   ]
+   ```
+
+2. Clique em **Validar lote** e confira dois documentos válidos. Clique em **Criar lote** e confira os dois IDs, na ordem da entrada, e o acréscimo de duas escritas.
+3. Tente novamente no modo personalizado com `camera-01` e um ID novo. O lote deve ser rejeitado. Volte ao explorador, clique em **Atualizar** e confira que o novo ID não aparece e que o conteúdo de `camera-01` foi preservado.
+4. Em **IDs automáticos**, teste o exemplo abaixo. Os dois documentos recebem IDs gerados. O campo `id` do primeiro item permanece no conteúdo do documento.
+
+   ```json
+   [
+     {"id":"codigo-interno","data":{"origem":"teste"}},
+     {"nome":"Outro sensor"}
+   ]
+   ```
+
+O teste é local e dispensa credenciais reais. Consulte a [especificação da etapa 5](docs/specs/05-batch-insert.md).
 
 ## Verificar alterações
 

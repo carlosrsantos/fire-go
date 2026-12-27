@@ -5,7 +5,7 @@ import 'monaco-editor/language/json/monaco.contribution.js'
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
 import JsonWorker from 'monaco-editor/language/json/json.worker.js?worker'
 
-const props = defineProps<{ text: string; editable?: boolean; locked?: boolean }>()
+const props = defineProps<{ text: string; editable?: boolean; locked?: boolean; ariaLabel?: string }>()
 const emit = defineEmits<{ 'update:text': [value: string] }>()
 const host = ref<HTMLDivElement>()
 let editor: monaco.editor.IStandaloneCodeEditor | undefined
@@ -22,7 +22,7 @@ onMounted(() => {
   model = monaco.editor.createModel(props.text, 'json')
   editor = monaco.editor.create(host.value, {
     model, readOnly: !props.editable || props.locked, domReadOnly: !props.editable || props.locked, automaticLayout: true,
-    ariaLabel: props.editable ? 'Novo documento em FireGo Extended JSON' : 'Documento FireGo Extended JSON em modo de leitura',
+    ariaLabel: props.ariaLabel ?? (props.editable ? 'Novo documento em FireGo Extended JSON' : 'Documento FireGo Extended JSON em modo de leitura'),
     minimap: { enabled: false }, wordWrap: 'on',
     scrollBeyondLastLine: false, padding: { top: 12, bottom: 12 }, fontSize: 14,
     contextmenu: false

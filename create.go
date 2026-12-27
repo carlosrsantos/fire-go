@@ -64,7 +64,7 @@ func (a *App) createDocument(input CreateInput, submit creator) CreateResult {
 	}
 	result.Code, result.Message = writeMessage(submit(ctx, doc, fields))
 	if result.Code == "created" || result.Code == "unknown_result" {
-		result.Session = sessions.RecordWrite(input.SessionID, result.Code == "created")
+		result.Session = sessions.RecordWrites(input.SessionID, 1, result.Code == "created")
 	}
 	return result
 }

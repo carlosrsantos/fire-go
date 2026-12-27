@@ -91,14 +91,16 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 **Entrega.** Colar um array, selecionar o formato, validar todos os itens e inserir até 100 documentos em uma única operação.
 
+**Concluída em 27/12/2026.** Ver [inserção atômica em lote](specs/05-batch-insert.md).
+
 **Critérios de conclusão**
 
-- [ ] No modo automático, preservar campos chamados `id` e `data`. No personalizado, usar `id` como identificador e salvar apenas `data`. Conferir os IDs retornados.
-- [ ] Aceitar 100 documentos válidos dentro dos limites. Rejeitar 101 itens, tamanho excessivo, ID repetido ou último item inválido antes de enviar. Identificar a posição do erro quando aplicável.
-- [ ] Incluir um ID já existente e verificar no emulador que nenhum documento foi criado ou sobrescrito. Confirmar que o backend bloqueia o lote inteiro em somente leitura.
-- [ ] Simular confirmação perdida e mostrar os IDs para conferência, sem dividir o lote ou repetir automaticamente a operação com novos IDs.
+- [x] No modo automático, preservar campos chamados `id` e `data`. No personalizado, usar `id` como identificador e salvar apenas `data`. Conferir os IDs retornados.
+- [x] Aceitar 100 documentos válidos dentro dos limites. Rejeitar 101 itens, tamanho excessivo, ID repetido ou último item inválido antes de enviar. Identificar a posição do erro quando aplicável.
+- [x] Incluir um ID já existente e verificar no emulador que nenhum documento foi criado ou sobrescrito. Confirmar que o backend bloqueia o lote inteiro em somente leitura.
+- [x] Simular confirmação perdida e mostrar os IDs para conferência, sem dividir o lote ou repetir automaticamente a operação com novos IDs.
 
-- [ ] Verificar que 100 criações confirmadas somam 100 escritas e que a validação local rejeitada não soma nenhuma.
+- [x] Verificar que 100 criações confirmadas somam 100 escritas e que a validação local rejeitada não soma nenhuma.
 
 **Cobertura** — RF-20, RF-11, RF-15, RF-16, RF-17, RF-18, RF-19, RNF-03, RNF-06.
 

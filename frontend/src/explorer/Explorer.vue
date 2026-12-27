@@ -4,10 +4,12 @@ import { CreateDocument, GetDocument, ListCollections, ListDocuments, ValidateNe
 import type { connection, explorer, main } from '../../wailsjs/go/models'
 import { formatJSON } from './format'
 import NewDocument from './NewDocument.vue'
+import NewBatch from './NewBatch.vue'
+import { useBatchDraft } from './useBatchDraft'
 import { environment } from '../connections/environments'
 
 const props = defineProps<{ session?: connection.SessionView; active: boolean; connecting: boolean }>()
-const emit = defineEmits<{ estimate: [session: connection.SessionView]; notice: [result: main.CreateResult]; connections: [] }>()
+const emit = defineEmits<{ estimate: [session: connection.SessionView]; notice: [result: main.CreateResult | main.BatchResult]; connections: [] }>()
 const DocumentEditor = defineAsyncComponent(() => import('./DocumentEditor.vue'))
 
 type Branch = { items: explorer.Item[]; cursor: string; loaded: boolean; busy: boolean; error: string }
@@ -33,6 +35,8 @@ const formatted = ref(false)
 const draft = ref<main.CreateInput>()
 const draftResult = ref<main.CreateResult>()
 const draftBusy = ref(false)
+const { batchDraft, batchResult, batchBusy, startBatch, closeBatch, validateBatch, submitBatch } =
+  useBatchDraft(props, value => emit('estimate', value), value => emit('notice', value))
 let pageRequest = 0
 let documentRequest = 0
 const bridgeError = 'Falha na comunicação com o aplicativo. Tente novamente.'
@@ -49,6 +53,7 @@ function clearDocument() {
 
 function reset() {
   closeDraft()
+  closeBatch()
   Object.keys(hierarchy).forEach(key => delete hierarchy[key])
   Object.keys(parents).forEach(key => delete parents[key])
   collection.value = ''
@@ -332,6 +337,9 @@ function goCrumb(path: string, isDoc: boolean) {
       <p>Conecte a um perfil para navegar pelos documentos.</p>
       <button type="button" @click="emit('connections')">Abrir conexões</button>
     </div>
+    <NewBatch v-else-if="batchDraft" v-model="batchDraft" :session="session" :busy="batchBusy"
+      :result="batchResult" :active="active" @close="closeBatch" @validate="validateBatch()"
+      @format="validateBatch(true)" @create="submitBatch" />
     <NewDocument v-else-if="draft" v-model="draft" :session="session" :busy="draftBusy"
       :result="draftResult" :active="active" @close="closeDraft" @validate="validateDraft()"
       @format="validateDraft(true)" @create="submitDraft" @open="openCreated" />
@@ -339,6 +347,7 @@ function goCrumb(path: string, isDoc: boolean) {
       <nav class="explorer-crumbs" aria-label="Caminho no Firestore">
         <button class="secondary" type="button" @click="collection = ''; pageRequest++; clearDocument()">Raiz</button>
         <button v-if="session.writeEnabled" type="button" @click="startDraft">Novo documento</button>
+        <button v-if="session.writeEnabled" type="button" @click="startBatch(collection)">Novo lote</button>
         <template v-for="crumb in breadcrumbs" :key="crumb.path">
           <span aria-hidden="true">/</span>
           <button class="secondary" type="button" :title="crumb.path" @click="goCrumb(crumb.path, crumb.document)">{{ crumb.label }}</button>

@@ -62,3 +62,9 @@ button:disabled { opacity: .65; cursor: wait; }
   border: 1px solid #b8c8da; border-radius: 8px; font-weight: 400;
 }
 .write-notice { width: min(94%, 950px); margin: 14px auto; display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+
+.batch-ids { list-style: decimal; padding-left: 1.8rem; max-height: 9rem; overflow: auto; font: 13px Consolas, monospace; overflow-wrap: anywhere; }
+.batch-example { font-size: 12px; margin: 5px 0 10px; overflow-wrap: anywhere; }
+.batch-field { display: inline; margin-left: 5px; overflow-wrap: anywhere; }
+
+.explorer-batch .document-editor { height: clamp(170px, calc(100vh - 500px), 440px); }

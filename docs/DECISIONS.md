@@ -1,6 +1,6 @@
 # FireGo — Guia de decisões arquiteturais
 
-**Versão:** 0.20 | **Data:** 2026-12-27 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
+**Versão:** 0.21 | **Data:** 2026-12-27 | **Status:** arquitetura aprovada, com pendências indicadas em cada ADR
 
 ## 1. Objetivo
 Criar um cliente desktop gratuito e open source para Google Cloud Firestore, com navegação por coleções e documentos e inserção/edição amigável em JSON. Repositório: `fire-go`.
@@ -111,7 +111,7 @@ Aplicar política de leitura e escrita conforme ADR-010, também no backend. SDK
 
 **Criação individual aprovada em 2026-12-27.** Usar Create com ID informado ou gerado antes do envio. Se a confirmação se perder, exibir destino e ID para conferência. Ver a [especificação da etapa 4](specs/04-create-document.md).
 
-**Detalhamento proposto para lote:** validar todos os itens antes de enviar; usar um lote atômico por operação conforme ADR-012, com limite conservador de 100 documentos e respeito aos limites de tamanho do Firestore. Rejeitar lotes maiores no MVP em vez de dividir silenciosamente. Usar WriteBatch.Create com referências geradas para IDs automáticos. Não repetir automaticamente uma operação de resultado incerto com novos IDs. Exibir destino, quantidade, resultado e IDs gerados. Aplicar ADR-010 no backend. Formato de IDs conforme ADR-013; representação de tipos nativos conforme ADR-014.
+**Detalhamento aprovado para lote em 2026-12-27:** validar todos os itens antes de enviar; usar um lote atômico por operação conforme ADR-012, com limite conservador de 100 documentos e respeito aos limites de tamanho do Firestore. Rejeitar lotes maiores no MVP em vez de dividir silenciosamente. Usar WriteBatch.Create com referências geradas para IDs automáticos. Não repetir automaticamente uma operação de resultado incerto com novos IDs. Exibir destino, quantidade, resultado e IDs gerados. Aplicar ADR-010 no backend. Formato de IDs conforme ADR-013; representação de tipos nativos conforme ADR-014.
 
 **Consequências:** menos operações manuais e maior produtividade; exige validação, controle de limites e tratamento explícito de falhas e resultados incertos.
 
@@ -126,7 +126,7 @@ Aplicar política de leitura e escrita conforme ADR-010, também no backend. SDK
 
 **Consequências:** consistência de tudo ou nada para commits confirmados; lotes maiores serão rejeitados. Falhas de transporte podem deixar o resultado desconhecido.
 
-**Detalhamento proposto:** preservar os IDs gerados antes do commit para facilitar a conferência posterior. O formato de IDs personalizados em lote é definido na ADR-013.
+**Detalhamento aprovado em 2026-12-27:** preservar os IDs gerados antes do commit para facilitar a conferência posterior. O formato de IDs personalizados em lote é definido na ADR-013.
 
 ### ADR-013 — Formatos de inserção em lote
 **Status:** aceita em 2026-12-21.
@@ -149,7 +149,7 @@ Exemplo personalizado:
 
 **Consequências:** contrato previsível e ausência de conflito com campos `id` dentro dos dados.
 
-**Detalhamento proposto:** validar IDs segundo as restrições do Firestore, rejeitar envelopes inválidos e informar a posição do item com erro antes do commit.
+**Detalhamento aprovado em 2026-12-27:** validar IDs segundo as restrições do Firestore, rejeitar envelopes inválidos e informar a posição do item com erro antes do commit. Ver a [especificação da etapa 5](specs/05-batch-insert.md).
 
 ### ADR-014 — FireGo Extended JSON
 **Status:** aceita em 2026-12-21.
