@@ -21,6 +21,7 @@ function updateEstimate(next: connection.SessionView) {
       ...current,
       reads: Math.max(current.reads, next.reads),
       writes: Math.max(current.writes, next.writes),
+      deletes: Math.max(current.deletes, next.deletes),
       writeEstimateIncomplete: current.writeEstimateIncomplete || next.writeEstimateIncomplete
     }
   }

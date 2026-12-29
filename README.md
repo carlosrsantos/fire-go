@@ -115,6 +115,28 @@ Inicie o emulador e abra o FireGo como no [teste de criação individual](#testa
 
 O teste é local e dispensa credenciais reais. Consulte a [especificação da etapa 5](docs/specs/05-batch-insert.md).
 
+## Testar busca, filtro e ordenação
+
+Prepare a coleção `explorador` como no [teste do explorador](#testar-o-explorador-no-emulador).
+
+1. Selecione `explorador` na primeira página e busque `doc-051` em **Buscar documento por ID exato**. O conteúdo abre no editor de leitura. Busque `inexistente` para conferir a mensagem de documento ausente.
+2. Abra **Filtro e ordenação**. Informe `ordem`, operador `>=`, valor `45` e direção **Decrescente**. Aplique e confira `doc-051` até `doc-045`.
+3. Use **Limpar**. Selecione direção **Decrescente**, deixe os campos vazios e aplique. Use **Próxima** para conferir `doc-001` na segunda página.
+
+Veja os operadores e o comportamento dos índices na [especificação da etapa 6](docs/specs/06-query.md).
+
+## Testar atualização e exclusão
+
+Com os dados fictícios do mesmo teste, escolha **Emulador local → Conectar ao emulador para testar escrita**. Use `explorador/doc-001`, que tem a subcoleção `detalhes`.
+
+1. Abra o documento, clique em **Editar** e selecione **Atualização parcial**. Envie `{"nome":"Atualização local"}`. Use **Reler documento** e confira que os outros campos permanecem.
+2. Edite o mesmo documento no modo **Substituição completa** e envie `{"nome":"Substituição local"}`. Releia e confira que só resta `nome`. As duas edições somam duas escritas. A transação de substituição e as releituras somam leituras.
+3. Para simular um conflito, abra o mesmo documento em duas janelas do FireGo antes de salvar. Salve na primeira e tente salvar ou excluir na segunda usando a versão já lida. Confira o aviso de conflito e use **Descartar e reler documento**.
+4. Clique em **Excluir**, confira projeto, banco e caminho e confirme. O contador soma uma exclusão. Em **Abrir subcoleções por ID**, informe `doc-001`, selecione `detalhes` na árvore e confira que `filho` continua disponível.
+5. Reconecte em **Conectar ao emulador local**, abra outro documento e confira o modo somente leitura.
+
+Execute novamente `node scripts/seed-explorer.cjs` para restaurar os dados fictícios. Consulte a [especificação da etapa 7](docs/specs/07-document-mutations.md) e a [estimativa de custos](docs/COSTS.md).
+
 ## Verificar alterações
 
 Após o primeiro build, execute os testes unitários, a análise estática e a compilação do frontend.

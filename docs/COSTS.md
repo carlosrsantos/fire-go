@@ -36,8 +36,8 @@ Com as tarifas de exemplo abaixo e a franquia já consumida, a sessão custa cer
 | Inserir, alterar um campo ou substituir o documento inteiro | Uma escrita por documento gravado. Uma atualização parcial e uma substituição simples têm o mesmo preço por escrita. |
 | Inserir em lote | Um commit de 100 criações bem-sucedidas custa 100 escritas. A atomicidade não oferece desconto. |
 | Excluir um documento | Uma exclusão. Os descendentes permanecem armazenados e podem continuar gerando custo de armazenamento. |
-| Verificar versão em transação | Somar as leituras de cada tentativa e as escritas confirmadas. Uma precondição enviada junto à escrita não exige, por si, uma busca separada pelo aplicativo. |
-| Perder a confirmação de uma escrita | O servidor pode ter concluído a operação. Conferir os IDs antes de repetir e contar as leituras de conferência. |
+| Verificar versão | A substituição completa usa uma transação e acrescenta uma leitura de versão quando o servidor responde a essa leitura. A atualização parcial e a exclusão enviam a precondição junto à operação. |
+| Perder a confirmação de uma escrita ou exclusão | O servidor pode ter concluído a operação. O contador sinaliza estimativa incompleta. Conferir o destino antes de repetir e contar as leituras de conferência. |
 
 **Índices.** Em consultas comuns com até um campo de intervalo, não há cobrança por entradas de índice lidas. Nas demais, somar uma leitura por grupo de até 1.000 entradas examinadas por consulta. Por exemplo, 50 documentos e 2.300 entradas cobradas correspondem a 53 leituras. Um campo de ordenação pode contar como intervalo quando já existe outro. O campo `__name__` sempre conta como intervalo quando usado explicitamente. Verificar a consulta efetiva do SDK, especialmente ao desempatar a ordenação pelo caminho. A quantidade de resultados sozinha não revela as entradas examinadas.
 

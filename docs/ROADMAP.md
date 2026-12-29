@@ -76,13 +76,13 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 **Entrega.** Editar JSON, validar, inserir um documento com ID automático ou informado e relê-lo no destino escolhido.
 
-**Implementada em 27/12/2026.** Ver [criação individual pelo editor](specs/04-create-document.md) para os resultados do emulador e o teste de IAM pendente.
+**Implementada em 27/12/2026.** Ver [criação individual pelo editor](specs/04-create-document.md) para os resultados do emulador e a [validação da etapa 8](specs/08-windows-results.md) para a negativa de escrita pelo IAM.
 
 **Critérios de conclusão**
 
 - [x] Criar documentos em coleção nova e em subcoleção. Exibir o ID gravado. Repetir um ID existente e confirmar que o original permanece intacto.
 - [x] Gravar e reler no emulador o exemplo completo do Extended JSON. Comparar tipos e valores, incluindo limites numéricos, chaves escapadas e valores especiais. Rejeitar JSON inválido e tipos sem representação segura antes do envio.
-- [ ] Chamar a escrita diretamente pelo backend em sessão somente leitura e confirmar o bloqueio. Verificar em desenvolvimento que uma negativa de IAM prevalece mesmo com escrita local habilitada.
+- [x] Chamar a escrita diretamente pelo backend em sessão somente leitura e confirmar o bloqueio. Verificar em desenvolvimento que uma negativa de IAM prevalece mesmo com escrita local habilitada.
 - [x] Simular perda de confirmação e troca de perfil durante o envio. Informar resultado desconhecido, destino original e ID disponível, sem repetir a criação com outro ID nem redirecionar a operação.
 
 **Cobertura** — RF-05, RF-06, RF-10, RF-11, RF-12, RF-18, RF-19, RNF-03, RNF-04, RNF-06.
@@ -108,13 +108,13 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 **Entrega.** Localizar um documento por ID e consultar a coleção por um campo e valor, com ordenação e paginação no Firestore.
 
-**Decidir antes de implementar os filtros.** Operadores disponíveis e tratamento de índices ausentes (ADR-018).
+**Implementada em 28/12/2026.** Emulador para busca e paginação, testes simulados para IAM e índice ausente, e teste de estado Vue para respostas fora de ordem. [Especificação da etapa 6](specs/06-query.md)
 
 **Critérios de conclusão**
 
-- [ ] Buscar um ID fora da página atual. Distinguir documento ausente de acesso negado.
-- [ ] Aplicar filtro tipado e ordenação a dados com valores repetidos em várias páginas. Conferir os IDs retornados contra o conjunto esperado, sem perdas ou duplicações.
-- [ ] Mudar filtro ou ordem durante uma consulta. Descartar o cursor e a resposta anterior. Verificar o comportamento definido para índice ausente.
+- [x] Buscar um ID fora da página atual. Distinguir documento ausente de acesso negado.
+- [x] Aplicar filtro tipado e ordenação a dados com valores repetidos em várias páginas. Conferir os IDs retornados contra o conjunto esperado, sem perdas ou duplicações.
+- [x] Mudar filtro ou ordem durante uma consulta. Descartar o cursor e a resposta anterior. Verificar o comportamento definido para índice ausente.
 
 **Cobertura** — RF-07, RF-08, RF-09, RF-19, RNF-06, RNF-07.
 
@@ -122,20 +122,22 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 **Entrega.** Escolher atualização parcial ou substituição completa e excluir um documento em qualquer nível da hierarquia.
 
-**Decidir antes de habilitar essas operações.** Semântica de mapas aninhados e caminhos de campos, controle de concorrência e confirmação de exclusão (ADRs 008, 015 e 016).
+**Implementada em 28/12/2026.** Emulador para os dois modos de edição, exclusão, concorrência e contadores. A perda de confirmação foi simulada após a gravação local. [Especificação da etapa 7](specs/07-document-mutations.md)
 
 **Critérios de conclusão**
 
-- [ ] Em um documento com A e B, enviar apenas A. Conferir que a atualização parcial mantém B e a substituição o remove. Ambas preservam o ID e falham se o documento não existir.
-- [ ] Testar mapas aninhados e uma alteração concorrente entre leitura e gravação conforme as decisões registradas. Verificar a preservação dos tipos dos campos mantidos.
-- [ ] Informar que as subcoleções permanecem e verificar no emulador que excluir o documento pai preserva os descendentes.
-- [ ] Testar os dois modos de edição e a exclusão com escrita bloqueada, sessão expirada e confirmação de rede perdida. Não apresentar sucesso sem confirmação.
+- [x] Em um documento com A e B, enviar apenas A. Conferir que a atualização parcial mantém B e a substituição o remove. Ambas preservam o ID e falham se o documento não existir.
+- [x] Testar mapas aninhados e uma alteração concorrente entre leitura e gravação conforme as decisões registradas. Verificar a preservação dos tipos dos campos mantidos.
+- [x] Informar que as subcoleções permanecem e verificar no emulador que excluir o documento pai preserva os descendentes.
+- [x] Testar os dois modos de edição e a exclusão com escrita bloqueada, sessão expirada e confirmação de rede perdida. Não apresentar sucesso sem confirmação.
 
-- [ ] Contar uma escrita por edição e uma exclusão por documento excluído, separando as releituras.
+- [x] Contar uma escrita por edição e uma exclusão por documento excluído, separando as releituras.
 
 **Cobertura** — RF-20, RF-05, RF-06, RF-11, RF-13, RF-14, RF-18, RF-19, RNF-03, RNF-04, RNF-06.
 
 ## 8. Validação do MVP no Windows
+
+**Em validação em 28/12/2026.** A execução no Windows 10 cobriu 22 requisitos integralmente e seis parcialmente. O aceite no Windows 11 x64 segue pendente. [Especificação](specs/08-windows-validation.md) · [Matriz de resultados](specs/08-windows-results.md)
 
 **Entrega.** Gerar uma versão candidata reproduzível e registrar o resultado da validação dos 20 requisitos funcionais e oito não funcionais.
 
@@ -143,7 +145,7 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 - [ ] Executar os testes unitários e de integração e repetir no Windows o fluxo de conexão, navegação, criação individual e em lote, consulta, edição, exclusão e desconexão.
 - [ ] Conferir cada critério de [REQUIREMENTS.md](REQUIREMENTS.md) nos ambientes indicados na seção 3 daquele documento. Registrar a evidência de cada resultado e corrigir falhas antes de declarar o MVP concluído.
-- [ ] Revisar isolamento entre sessões, cancelamento, negativas de IAM, logs, arquivos de configuração e conteúdo do pacote distribuível. Confirmar ausência de credenciais e dados de teste no pacote.
+- [x] Revisar isolamento entre sessões, cancelamento, negativas de IAM, logs, arquivos de configuração e conteúdo do pacote distribuível. Confirmar ausência de credenciais e dados de teste no pacote.
 - [ ] Reproduzir o build e a execução com as instruções entregues. Revisar as dependências dos quatro pacotes Go e os contratos entre Vue e Go.
 
 **Cobertura** — todos os requisitos, incluindo RNF-01, RNF-02, RNF-05 e RNF-08 no executável final.

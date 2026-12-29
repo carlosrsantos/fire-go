@@ -1,4 +1,4 @@
-﻿# FireGo — Requisitos do MVP
+# FireGo — Requisitos do MVP
 
 **Versão 0.2 · Aprovada em 25/12/2026**
 
@@ -90,12 +90,10 @@ Fontes — ADR-001 a ADR-003, ADR-009, ADR-010, ADR-012, ADR-014, ADR-017 a ADR-
 
 ## 4. Pontos em aberto
 
-Estas escolhas dependem de validação. Os critérios acima cobrem apenas o comportamento já definido.
+Os detalhes de consultas, edição e exclusão implementados estão nas especificações das etapas [6](specs/06-query.md) e [7](specs/07-document-mutations.md).
 
 | Área | Decisão pendente | Referência |
 |---|---|---|
-| Consultas | Operadores de filtro e tratamento de índices ausentes | ADR-018 |
-| Edição e exclusão | Mapas aninhados, caminhos de campos, controle de concorrência por versão e confirmação de exclusão | ADR-008, ADR-015 e ADR-016 |
 | Distribuição | Licença de código aberto e política de distribuição | Questões em aberto de DECISIONS.md |
 
 ## 5. Fora do escopo aprovado para o MVP

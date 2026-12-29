@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
-import { CreateDocument, GetDocument, ListCollections, ListDocuments, ValidateNewDocument } from '../../wailsjs/go/main/App'
-import type { connection, explorer, main } from '../../wailsjs/go/models'
+import { CreateDocument, DeleteDocument, FindDocument, GetDocument, ListCollections, ListDocuments, QueryDocuments, UpdateDocument, ValidateNewDocument } from '../../wailsjs/go/main/App'
+import { main, type connection, type explorer } from '../../wailsjs/go/models'
 import { formatJSON } from './format'
 import NewDocument from './NewDocument.vue'
 import NewBatch from './NewBatch.vue'
+import QueryControls from './QueryControls.vue'
 import { useBatchDraft } from './useBatchDraft'
 import { environment } from '../connections/environments'
 
@@ -18,6 +19,9 @@ type TreeRow = { kind: 'collection' | 'parent' | 'branch'; path: string; label: 
 const hierarchy = reactive<Record<string, Branch>>(Object.create(null))
 const parents = reactive<Record<string, string[]>>(Object.create(null))
 const collection = ref('')
+const emptyQuery = (): explorer.QueryOptions => ({ filterField: '', operator: '==', value: '', sortField: '', descending: false })
+const queryDraft = ref(emptyQuery())
+const appliedQuery = ref<explorer.QueryOptions>()
 const page = ref<explorer.Item[]>([])
 const pageError = ref('')
 const pageBusy = ref(false)
@@ -35,6 +39,20 @@ const formatted = ref(false)
 const draft = ref<main.CreateInput>()
 const draftResult = ref<main.CreateResult>()
 const draftBusy = ref(false)
+type Mutation = {
+  sessionId: string
+  projectId: string
+  databaseId: string
+  path: string
+  version: string
+  kind: 'update' | 'delete'
+  mode: '' | 'partial' | 'replace'
+  json: string
+}
+const mutation = ref<Mutation>()
+const mutationBusy = ref(false)
+const mutationResult = ref<main.CreateResult>()
+const mustReload = computed(() => ['conflict', 'not_found', 'unknown_result', 'invalid_version'].includes(mutationResult.value?.code ?? ''))
 const { batchDraft, batchResult, batchBusy, startBatch, closeBatch, validateBatch, submitBatch } =
   useBatchDraft(props, value => emit('estimate', value), value => emit('notice', value))
 let pageRequest = 0
@@ -54,6 +72,9 @@ function clearDocument() {
 function reset() {
   closeDraft()
   closeBatch()
+  closeMutation()
+  queryDraft.value = emptyQuery()
+  appliedQuery.value = undefined
   Object.keys(hierarchy).forEach(key => delete hierarchy[key])
   Object.keys(parents).forEach(key => delete parents[key])
   collection.value = ''
@@ -142,7 +163,9 @@ async function loadPage(index: number) {
   pageBusy.value = true
   clearDocument()
   try {
-    const result = await ListDocuments(id, path, cursor)
+    const result = appliedQuery.value
+      ? await QueryDocuments(id, path, cursor, appliedQuery.value)
+      : await ListDocuments(id, path, cursor)
     count(result)
     if (request !== pageRequest || props.session?.id !== id) return
     if (!result.page || result.code !== 'ok') {
@@ -158,12 +181,33 @@ async function loadPage(index: number) {
   }
 }
 
-function selectCollection(path: string) {
-  collection.value = path
+function refreshPage() {
   previousCursors.value = ['']
+  void loadPage(0)
+}
+
+function selectCollection(path: string) {
+  if (collection.value !== path) {
+    queryDraft.value = emptyQuery()
+    appliedQuery.value = undefined
+  }
+  collection.value = path
   parentID.value = ''
   parentError.value = ''
-  void loadPage(0)
+  refreshPage()
+}
+
+function applyQuery() {
+  const query = { ...queryDraft.value }
+  if (!query.filterField) query.value = ''
+  appliedQuery.value = query
+  refreshPage()
+}
+
+function clearQuery() {
+  queryDraft.value = emptyQuery()
+  appliedQuery.value = undefined
+  refreshPage()
 }
 
 function nextPage() {
@@ -172,7 +216,7 @@ function nextPage() {
   void loadPage(pageIndex.value + 1)
 }
 
-async function openDocument(path: string) {
+async function openDocument(path: string, exactID?: string) {
   const id = props.session?.id
   if (!id || props.connecting) return
   clearDocument()
@@ -180,19 +224,87 @@ async function openDocument(path: string) {
   selected.value = path
   documentBusy.value = true
   try {
-    const result = await GetDocument(id, path)
+    const result = exactID === undefined ? await GetDocument(id, path) : await FindDocument(id, collection.value, exactID)
     count(result)
     if (request !== documentRequest || props.session?.id !== id) return
+    document.value = result.document
     if (!result.document || result.code !== 'ok') {
+      if (exactID !== undefined && result.code === 'invalid_path') selected.value = ''
       documentError.value = result.message
       return
     }
-    document.value = result.document
     documentText.value = formatJSON(result.document.json)
   } catch {
     if (request === documentRequest) documentError.value = bridgeError
   } finally {
     if (request === documentRequest) documentBusy.value = false
+  }
+}
+
+function closeMutation() {
+  mutation.value = undefined
+  mutationResult.value = undefined
+  mutationBusy.value = false
+}
+
+function startMutation(kind: Mutation['kind']) {
+  const session = props.session
+  const current = document.value
+  if (!session?.writeEnabled || !current?.version || (kind === 'update' && !current.json)) return
+  mutation.value = {
+    sessionId: session.id, projectId: session.projectId, databaseId: session.databaseId,
+    path: current.path, version: current.version, kind, mode: '', json: documentText.value
+  }
+}
+
+function reloadMutation() {
+  const current = mutation.value
+  if (!current || mutationBusy.value) return
+  closeMutation()
+  void openDocument(current.path)
+}
+
+async function submitMutation() {
+  const current = mutation.value
+  const session = props.session
+  if (!current || !session?.writeEnabled || session.id !== current.sessionId || !props.active || props.connecting ||
+    mutationBusy.value || mustReload.value || (current.kind === 'update' && !current.mode)) return
+  mutationBusy.value = true
+  mutationResult.value = undefined
+  const { sessionId, projectId, databaseId, path, version } = current
+  let result: main.CreateResult
+  try {
+    result = current.kind === 'delete' ? await DeleteDocument({ sessionId, path, version, confirmed: true })
+      : await UpdateDocument({ sessionId, path, version, mode: current.mode, json: current.json })
+  } catch {
+    result = main.CreateResult.createFrom({
+      code: 'unknown_result', projectId, databaseId, path,
+      message: 'Não foi possível confirmar o resultado. Releia o documento antes de tentar novamente.'
+    })
+  }
+  result.projectId ||= projectId
+  result.databaseId ||= databaseId
+  if (result.session) emit('estimate', result.session)
+  else if (result.code === 'unknown_result') emit('estimate', { ...session, writeEstimateIncomplete: true })
+
+  if (mutation.value !== current || props.session?.id !== sessionId) {
+    emit('notice', result)
+    return
+  }
+  mutationBusy.value = false
+  if (result.code === 'updated' || result.code === 'deleted') {
+    closeMutation()
+    clearDocument()
+    if (result.code === 'updated') {
+      selected.value = path
+      documentError.value = 'Releia o documento para ver a versão atual.'
+    } else {
+      page.value = page.value.filter(item => item.path !== path)
+    }
+    emit('notice', result)
+  } else {
+    mutationResult.value = result
+    if (!props.active || props.connecting) emit('notice', result)
   }
 }
 
@@ -324,14 +436,14 @@ function goCrumb(path: string, isDoc: boolean) {
       <div>
         <h1 class="text-3xl font-semibold tracking-tight">Explorador</h1>
         <p v-if="session && !connecting" class="mt-1 text-sm text-slate-600">
-          {{ session.projectId }} / {{ session.databaseId }} · {{ session.emulator ? 'Emulador local' : environment(session.environment).label }} · {{ session.writeEnabled ? 'Criação habilitada' : 'Somente leitura' }}
+          {{ session.projectId }} / {{ session.databaseId }} · {{ session.emulator ? 'Emulador local' : environment(session.environment).label }} · {{ session.writeEnabled ? 'Escrita habilitada' : 'Somente leitura' }}
         </p>
       </div>
       <p v-if="session && !connecting" class="text-sm text-slate-600" aria-live="polite">
-        Estimativa da sessão · {{ session.reads }} {{ session.reads === 1 ? 'leitura' : 'leituras' }} · {{ session.writes }} {{ session.writes === 1 ? 'escrita' : 'escritas' }}
+        Estimativa da sessão · {{ session.reads }} {{ session.reads === 1 ? 'leitura' : 'leituras' }} · {{ session.writes }} {{ session.writes === 1 ? 'escrita' : 'escritas' }} · {{ session.deletes }} {{ session.deletes === 1 ? 'exclusão' : 'exclusões' }}
       </p>
     </div>
-    <p v-if="session?.writeEstimateIncomplete" class="explorer-note failure" role="status">A estimativa de escritas pode estar incompleta.</p>
+    <p v-if="session?.writeEstimateIncomplete" class="explorer-note failure" role="status">A estimativa de escritas e exclusões pode estar incompleta.</p>
     <div v-if="connecting" class="connection-card" role="status">Conectando…</div>
     <div v-else-if="!session" class="connection-card flex flex-wrap items-center justify-between gap-3">
       <p>Conecte a um perfil para navegar pelos documentos.</p>
@@ -343,6 +455,36 @@ function goCrumb(path: string, isDoc: boolean) {
     <NewDocument v-else-if="draft" v-model="draft" :session="session" :busy="draftBusy"
       :result="draftResult" :active="active" @close="closeDraft" @validate="validateDraft()"
       @format="validateDraft(true)" @create="submitDraft" @open="openCreated" />
+    <section v-else-if="mutation" class="connection-card">
+      <form @submit.prevent="submitMutation">
+        <h2>{{ mutation.kind === 'update' ? 'Editar documento' : 'Confirmar exclusão' }}</h2>
+        <p class="explorer-path">{{ mutation.projectId }} / {{ mutation.databaseId }} / {{ mutation.path }}</p>
+        <template v-if="mutation.kind === 'update'">
+          <label class="mutation-mode">
+            Modo de edição
+            <select v-model="mutation.mode" :disabled="mutationBusy || mustReload" required>
+              <option value="" disabled>Selecione um modo</option>
+              <option value="partial">Atualização parcial</option>
+              <option value="replace">Substituição completa</option>
+            </select>
+          </label>
+          <p v-if="mutation.mode === 'partial'" class="explorer-note">Os campos omitidos serão preservados, inclusive em mapas.</p>
+          <p v-if="mutation.mode === 'replace'" class="explorer-note failure">Todos os campos omitidos serão removidos.</p>
+          <DocumentEditor v-if="active" v-model:text="mutation.json" editable :locked="mutationBusy || mustReload"
+            aria-label="Editar documento em FireGo Extended JSON" />
+        </template>
+        <p v-else class="explorer-note">O documento selecionado será excluído. As subcoleções serão preservadas.</p>
+        <p v-if="mutationResult" class="explorer-note failure" role="status">{{ mutationResult.message }}</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button v-if="mustReload" class="secondary" type="button" @click="reloadMutation">Descartar e reler documento</button>
+          <button v-else type="submit" :disabled="mutationBusy || !session.writeEnabled || (mutation.kind === 'update' && !mutation.mode)">
+            {{ mutation.kind === 'update' ? 'Salvar alterações' : 'Confirmar exclusão' }}
+          </button>
+          <button v-if="!mustReload" class="secondary" type="button" :disabled="mutationBusy" @click="closeMutation">Cancelar</button>
+          <p v-if="mutationBusy" class="explorer-note" role="status">Aguardando o Firestore…</p>
+        </div>
+      </form>
+    </section>
     <template v-else>
       <nav class="explorer-crumbs" aria-label="Caminho no Firestore">
         <button class="secondary" type="button" @click="collection = ''; pageRequest++; clearDocument()">Raiz</button>
@@ -380,10 +522,12 @@ function goCrumb(path: string, isDoc: boolean) {
         <section class="connection-card explorer-documents">
           <div class="explorer-section-title">
             <h2>Documentos</h2>
-            <button v-if="collection" class="secondary" type="button" @click="selectCollection(collection)">Atualizar</button>
+            <button v-if="collection" class="secondary" type="button" @click="refreshPage">Atualizar</button>
           </div>
           <p v-if="!collection" class="explorer-note">Selecione uma coleção.</p>
           <template v-else>
+            <QueryControls :key="collection" v-model="queryDraft" :applied="!!appliedQuery"
+              @find="id => openDocument(collection + '/' + id, id)" @apply="applyQuery" @clear="clearQuery" />
             <form class="explorer-parent-form" @submit.prevent="openKnownParent">
               <label for="parent-id">Abrir subcoleções por ID</label>
               <div class="flex gap-2">
@@ -399,7 +543,7 @@ function goCrumb(path: string, isDoc: boolean) {
             </div>
             <p v-if="pageBusy" class="explorer-note" role="status">Carregando documentos…</p>
             <p v-else-if="pageError" class="explorer-note failure" role="status">{{ pageError }}</p>
-            <p v-else-if="!page.length" class="explorer-note">{{ pageIndex ? 'Fim da coleção.' : 'Nenhum documento nesta coleção.' }}</p>
+            <p v-else-if="!page.length" class="explorer-note">{{ pageIndex ? 'Fim dos resultados.' : appliedQuery ? 'Nenhum documento corresponde à consulta.' : 'Nenhum documento nesta coleção.' }}</p>
             <ul v-else class="explorer-rows">
               <li v-for="item in page" :key="item.path">
                 <button class="explorer-row" type="button" :title="item.path" :aria-current="item.path === selected ? 'true' : undefined" @click="openDocument(item.path)">{{ item.id }}</button>
@@ -412,12 +556,16 @@ function goCrumb(path: string, isDoc: boolean) {
             <h2>FireGo Extended JSON</h2>
             <button v-if="selected" class="secondary" type="button" @click="openDocument(selected)">Reler documento</button>
           </div>
-          <p v-if="!selected" class="explorer-note">Abra um documento para ver seu conteúdo.</p>
+          <p v-if="!selected" class="explorer-note" :class="{ failure: documentError }" role="status">
+            {{ documentError || 'Abra um documento para ver seu conteúdo.' }}
+          </p>
           <template v-else>
             <p class="explorer-path">{{ selected }}</p>
             <div class="mb-3 flex flex-wrap gap-2">
               <button class="secondary" type="button" @click="showChildren(selected)">Subcoleções</button>
-              <button v-if="document" class="secondary" type="button" @click="formatCurrent">Formatar JSON</button>
+              <button v-if="document?.json" class="secondary" type="button" @click="formatCurrent">Formatar JSON</button>
+              <button v-if="session.writeEnabled && document?.json" class="secondary" type="button" @click="startMutation('update')">Editar</button>
+              <button v-if="session.writeEnabled && document?.version" class="secondary" type="button" @click="startMutation('delete')">Excluir</button>
             </div>
             <p v-if="formatted" class="explorer-note success" role="status">JSON formatado.</p>
             <p v-if="documentBusy" class="explorer-note" role="status">Lendo documento…</p>

@@ -24,7 +24,7 @@ Criar um cliente desktop gratuito e open source para Google Cloud Firestore, com
 | ADR-013 | Dois formatos explícitos de inserção em lote | Aceita |
 | ADR-014 | FireGo Extended JSON no MVP | Aceita |
 | ADR-015 | CRUD básico completo no MVP | Aceita quanto ao CRUD; detalhes propostos |
-| ADR-016 | Atualização parcial e substituição completa | Aceita quanto às modalidades; proteções propostas |
+| ADR-016 | Atualização parcial e substituição completa | Aceita quanto às modalidades, com proteções implementadas |
 | ADR-017 | Navegação hierárquica em coleções e subcoleções | Aceita |
 | ADR-018 | Consultas e filtros básicos | Aceita |
 | ADR-019 | Stack tecnológica, Windows e documentação modular | Aceita |
@@ -74,7 +74,7 @@ Frontend Vue/TypeScript → bindings Wails → serviços Go → SDK `cloud.googl
 Listar coleções raiz e documentos paginados; usar cursor, limite e ordenação estável. Subcoleções integram o MVP conforme ADR-017. JSON comum não preserva todos os tipos: timestamp, referência, geopoint, bytes e distinção inteiro/double. Usar `json.Decoder.UseNumber` e conversão explícita com validação de limites; definir representação tipada antes de habilitar edição de documentos existentes. Não converter silenciosamente tipos desconhecidos. Firestore cobra operações conforme seu modelo de preços.
 
 ### ADR-008 — Segurança de escrita
-Aplicar política de leitura e escrita conforme ADR-010, também no backend. SDK de servidor usa IAM, não Firebase Security Rules. Usar menor privilégio. A criação individual usa Create com ambos os modos de ID e falha se o caminho já estiver ocupado. Para o modo automático, o Go gera o ID antes do envio. Edição no MVP com proposta de precondição de versão/LastUpdateTime para evitar perda de atualização. Confirmar operações destrutivas e destacar projeto/banco/ambiente. Não versionar credenciais; incluir padrões apropriados no .gitignore sem excluir exemplos seguros.
+Aplicar política de leitura e escrita conforme ADR-010, também no backend. SDK de servidor usa IAM, não Firebase Security Rules. Usar menor privilégio. A criação individual usa Create com ambos os modos de ID e falha se o caminho já estiver ocupado. Para o modo automático, o Go gera o ID antes do envio. Atualização e exclusão usam a versão lida para evitar perda de alterações, conforme a [especificação da etapa 7](specs/07-document-mutations.md). Confirmar operações destrutivas e destacar projeto/banco/ambiente. Não versionar credenciais; incluir padrões apropriados no .gitignore sem excluir exemplos seguros.
 
 ### ADR-009 — Gerenciamento de conexões
 **Status:** aceita em 2026-12-21.
@@ -173,18 +173,18 @@ Exemplo personalizado:
 
 **Decisão:** incluir criação, leitura, atualização e exclusão individual no MVP, preservando a inserção atômica em lote e as regras de segurança das ADRs anteriores.
 
-**Detalhamento proposto:** copiar e duplicar documentos via Extended JSON; edição conforme ADR-016; usar precondição LastUpdateTime para impedir alterações concorrentes silenciosas. Confirmar exclusão com identificação do projeto e caminho do documento. Exclusão de documento não exclui automaticamente suas subcoleções. Não oferecer exclusão recursiva ou atualização/exclusão em lote no MVP.
+**Detalhamento:** a edição e a exclusão individuais seguem a ADR-016. A exclusão exige confirmação e preserva as subcoleções. Exclusão recursiva e atualização ou exclusão em lote ficam fora do MVP. A cópia e a duplicação via Extended JSON seguem como propostas.
 
 **Consequências:** maior autonomia do usuário; necessidade de testes de concorrência, preservação de tipos e operações destrutivas.
 
 ### ADR-016 — Atualização e exclusão de documentos
-**Status:** aceita em 2026-12-21 quanto às duas modalidades de atualização; proteções e detalhes técnicos propostos.
+**Status:** modalidades de atualização aceitas em 2026-12-21. Proteções implementadas na etapa 7.
 
 **Contexto:** permitir editar documentos existentes sem remover campos inadvertidamente.
 
 **Decisão:** oferecer seleção explícita entre atualização parcial (preserva campos omitidos) e substituição completa (remove campos omitidos). Ambas preservam o ID, utilizam Extended JSON e não criam documentos inexistentes.
 
-**Detalhamento proposto:** definir semântica de mapas aninhados e caminhos de campos; aplicar concorrência otimista com UpdateTime/LastUpdateTime. Para substituição integral, usar transação que confira a versão antes de Set, pois Set não aceita diretamente essa precondição no SDK Go. Em conflito, solicitar recarga. Confirmar exclusão com projeto e caminho do documento; aplicar precondição de versão e preservar subcoleções. Respeitar ADR-010 em todas as escritas.
+**Detalhamento:** a atualização parcial mescla mapas aninhados, preserva campos omitidos e trata pontos em chaves como parte do nome. A atualização parcial e a exclusão usam `LastUpdateTime`. A substituição confere a versão e executa `Set` na mesma transação. A exclusão exige confirmação com projeto, banco e caminho. Todas as operações respeitam a ADR-010. [Especificação da etapa 7](specs/07-document-mutations.md)
 
 **Consequências:** flexibilidade na edição, com necessidade de testes de conflitos, campos omitidos e documentos inexistentes.
 
@@ -206,7 +206,7 @@ Exemplo personalizado:
 
 **Decisão:** buscar por ID exato, filtrar por um campo e valor, ordenar por campo e executar consultas diretamente no Firestore com paginação. Múltiplos filtros, Collection Group e editor avançado ficam fora do MVP.
 
-**Detalhamento técnico proposto:** operadores `==`, `!=`, `>`, `>=`, `<`, `<=`; valores interpretados pelo Extended JSON; cursores com ordenação estável; informar erros de índices ausentes sem criá-los automaticamente. Respeitar restrições de combinação de filtros e ordenação do Firestore.
+**Detalhamento implementado:** operadores `==`, `!=`, `>`, `>=`, `<`, `<=`; valores interpretados pelo Extended JSON; cursores com ordenação estável; informar erros de índices ausentes sem criá-los automaticamente. Respeitar restrições de combinação de filtros e ordenação do Firestore.
 
 **Consequências:** pesquisa sobre toda a coleção, sujeita a índices, permissões e custos de leitura.
 
@@ -297,7 +297,7 @@ Edição parcial e substituição completa, além de exclusão individual, integ
 - Listagem não carrega toda a coleção; navegação usa lazy loading e paginação inicial de 50 documentos.
 - Navegação em subcoleções exibe o caminho completo e permite CRUD em qualquer nível; criação de coleção ocorre pela inserção de documento.
 - Busca por ID exato, filtro simples e ordenação consultam o Firestore, não apenas os documentos da página atual; resultados são paginados.
-- Critério técnico proposto: índices ausentes geram mensagem compreensível sem criação automática.
+- Combinações que exigem índice exibem uma mensagem para conferência no console do Firestore.
 - Refresh manual atualiza os dados; não há listeners em tempo real.
 - Acessar subcoleções de documentos pais inexistentes pelo ID do pai, sem recriá-los.
 - JSON inválido ou tipo não suportado é rejeitado antes de escrever.
@@ -308,7 +308,7 @@ Edição parcial e substituição completa, além de exclusão individual, integ
 - Lote atômico de até 100 documentos, sem divisão silenciosa; conflitos rejeitam todo o lote; falhas e resultados incertos são informados.
 - É possível editar e excluir individualmente documentos existentes, respeitando permissões e tipos suportados.
 - Atualização parcial preserva campos omitidos; substituição completa os remove. Nenhuma modalidade altera o ID ou cria documento inexistente.
-- Critérios técnicos propostos: conflitos de versão impedem sobrescrita ou exclusão silenciosa; exclusão exige confirmação e não remove subcoleções.
+- Conflitos de versão bloqueiam a operação e pedem releitura. A exclusão exige confirmação e preserva subcoleções.
 - Modo somente leitura bloqueia escrita no backend.
 - Produção inicia somente leitura mesmo após uma sessão anterior com escrita habilitada.
 - Escrita em produção exige habilitação explícita; desconexão e troca de projeto revogam a autorização.
@@ -316,7 +316,6 @@ Edição parcial e substituição completa, além de exclusão individual, integ
 - Testes unitários de configuração e codec; testes de integração com Firestore Emulator, sem credenciais reais; teste controlado de IAM em projeto de desenvolvimento.
 
 ## 5. Questões em aberto
-- Confirmar semântica de mapas aninhados na atualização parcial, precondições e confirmação de exclusão.
 - Definir a estratégia de ADC/OAuth.
 - Definir licença open source e política de distribuição.
 

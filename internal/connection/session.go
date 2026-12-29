@@ -56,6 +56,7 @@ type Attempt struct {
 	authorized              bool
 	reads                   int
 	writes                  int
+	deletes                 int
 	writeEstimateIncomplete bool
 }
 
@@ -206,13 +207,23 @@ func (s *Sessions) RecordWrites(id string, count int, confirmed bool) *SessionVi
 	return sessionView(s.active)
 }
 
+func (s *Sessions) RecordDelete(id string) *SessionView {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.active == nil || s.active.id != id {
+		return nil
+	}
+	s.active.deletes++
+	return sessionView(s.active)
+}
+
 func sessionView(a *Attempt) *SessionView {
 	if a == nil {
 		return nil
 	}
 	return &SessionView{ID: a.id, ProfileID: a.target.ProfileID, ProjectID: a.target.ProjectID, DatabaseID: a.target.DatabaseID,
 		Environment: a.target.Environment, WriteEnabled: a.writable(), CanAuthorize: a.target.Environment == Production && !a.target.ReadOnly,
-		Reads: a.reads, Writes: a.writes, WriteEstimateIncomplete: a.writeEstimateIncomplete, Emulator: a.target.Emulator}
+		Reads: a.reads, Writes: a.writes, Deletes: a.deletes, WriteEstimateIncomplete: a.writeEstimateIncomplete, Emulator: a.target.Emulator}
 }
 
 func (s *Sessions) SetProductionWrite(id string, project string, database string, enabled bool) error {

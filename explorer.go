@@ -125,14 +125,16 @@ func (a *App) GetDocument(id, path string) ExplorerResult {
 		}
 		return a.explorerResult(id, 0, err)
 	}
+	view := &DocumentView{Path: path, Version: doc.UpdateTime.UTC().Format(time.RFC3339Nano)}
 	var fields map[string]any
 	if err = doc.DataTo(&fields); err != nil {
-		return a.explorerResult(id, 1, &codec.FieldError{Reason: "os campos retornados não puderam ser interpretados"})
+		err = &codec.FieldError{Reason: "os campos retornados não puderam ser interpretados"}
+	} else {
+		view.JSON, err = codec.EncodeDocument(fields, target.ProjectID, target.DatabaseID)
 	}
-	value, err := codec.EncodeDocument(fields, target.ProjectID, target.DatabaseID)
 	result := a.explorerResult(id, 1, err)
-	if result.Code == "ok" {
-		result.Document = &DocumentView{Path: path, JSON: value, Version: doc.UpdateTime.UTC().Format(time.RFC3339Nano)}
+	if result.Session != nil {
+		result.Document = view
 	}
 	return result
 }

@@ -127,21 +127,28 @@ func ListDocuments(ctx context.Context, client *firestore.Client, session, path,
 	if after != "" {
 		query = query.StartAfter(after)
 	}
+	page, reads, last, err := readDocumentPage(ctx, query, path)
+	if err == nil && len(page.Items) == pageSize {
+		page.Cursor = makeCursor("documents", session, path, last.Ref.ID)
+	}
+	return page, reads, err
+}
+
+func readDocumentPage(ctx context.Context, query firestore.Query, path string) (Page, int, *firestore.DocumentSnapshot, error) {
 	it := query.Documents(ctx)
 	defer it.Stop()
 	page := Page{Items: make([]Item, 0, pageSize)}
+	var last *firestore.DocumentSnapshot
 	for {
 		doc, err := it.Next()
 		if errors.Is(err, iterator.Done) {
 			break
 		}
 		if err != nil {
-			return Page{}, len(page.Items), err
+			return Page{}, len(page.Items), nil, err
 		}
 		page.Items = append(page.Items, Item{ID: doc.Ref.ID, Path: path + "/" + doc.Ref.ID})
+		last = doc
 	}
-	if len(page.Items) == pageSize {
-		page.Cursor = makeCursor("documents", session, path, page.Items[len(page.Items)-1].ID)
-	}
-	return page, max(1, len(page.Items)), nil
+	return page, max(1, len(page.Items)), last, nil
 }

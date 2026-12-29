@@ -30,6 +30,7 @@ function showResult(result: main.ProfileResult) {
   if (next && current?.id === next.id) {
     next.reads = Math.max(current.reads, next.reads)
     next.writes = Math.max(current.writes, next.writes)
+    next.deletes = Math.max(current.deletes, next.deletes)
     next.writeEstimateIncomplete ||= current.writeEstimateIncomplete
   }
   session.value = next
