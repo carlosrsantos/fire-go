@@ -137,7 +137,7 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 ## 8. Validação do MVP no Windows
 
-**Em validação em 28/12/2026.** A execução no Windows 10 cobriu 22 requisitos integralmente e seis parcialmente. O aceite no Windows 11 x64 segue pendente. [Especificação](specs/08-windows-validation.md) · [Matriz de resultados](specs/08-windows-results.md)
+**Em validação em 28/12/2026.** A matriz registra as evidências no Windows 10 e no emulador, inclusive os cenários controlados de falhas e concorrência. No Windows 11, o usuário confirmou leitura, habilitação de escrita, atualização, exclusão, ordenação, filtro e paginação. O usuário também confirmou criação em lote, criação de perfil, bloqueio de criação sem permissão e uso de duas janelas em sessões diferentes. O aceite completo segue pendente. [Especificação](specs/08-windows-validation.md) · [Matriz de resultados](specs/08-windows-results.md)
 
 **Entrega.** Gerar uma versão candidata reproduzível e registrar o resultado da validação dos 20 requisitos funcionais e oito não funcionais.
 
