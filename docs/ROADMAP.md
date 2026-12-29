@@ -1,76 +1,153 @@
-# FireGo — Etapa 8 · Validação do MVP no Windows
+# FireGo — Roteiro de implementação do MVP
 
-**Versão 0.1 · Aprovada em 28/12/2026**
+**Versão 0.2 · Aprovada em 25/12/2026**
 
-[Resultados e pendências da validação](08-windows-results.md)
+O primeiro marco de uso é inserir um documento pelo editor e relê-lo com os tipos preservados (etapa 4). Em seguida, a inserção em lote resolve o principal caso de uso do FireGo. Consultas, edição e exclusão completam o fluxo antes da validação no Windows.
 
-## 1. Entrega
+Este roteiro organiza os [28 requisitos do MVP](REQUIREMENTS.md) conforme a [arquitetura aprovada](ARCHITECTURE.md) e a [especificação do Extended JSON](EXTENDED_JSON.md). A ordem é sugerida. As dependências indicam quais entregas precisam estar disponíveis para demonstrar cada etapa.
 
-Gerar uma versão candidata de `FireGo.exe` a partir de um checkout limpo e validar o executável no Windows 11 x64 com WebView2 Evergreen. Registrar evidências para os 20 requisitos funcionais e os oito não funcionais. Executar o roteiro após a revisão desta especificação. A publicação segue a decisão de licença e distribuição do [roadmap](../ROADMAP.md#8-validação-do-mvp-no-windows).
-
-## 2. Ambientes e dados
-
-| Ambiente | Uso |
-|---|---|
-| Windows de referência | Compilar com a stack aprovada, abrir o executável gerado e conferir a interface, os perfis locais e os fluxos completos. Usar uma conta Windows de teste ou uma pasta de configuração isolada para os cenários de persistência. |
-| Firestore Emulator | Executar testes de integração e o fluxo manual com `demo-firego` em `127.0.0.1:8080`. Preparar os dados fictícios com `scripts/check-emulator.cjs` e `scripts/seed-explorer.cjs`. |
-| Projeto de desenvolvimento controlado | Validar autenticação e IAM com a conta de serviço de teste e documentos fictícios. Abrir outra instância do FireGo pelo PowerShell sem `FIRESTORE_EMULATOR_HOST`. |
-| Testes Go e revisão de código | Confirmar autorização no backend, ciclo de vida, perda simulada de confirmação, integridade dos dados, limites dos bindings e dependências dos pacotes internos. |
-
-Os cenários de produção usam a classificação **Produção** em um perfil apontado para o projeto controlado. As operações de criação, edição e exclusão do roteiro manual usam o emulador. O teste de IAM na nuvem usa uma tentativa de escrita que deve ser negada, com um ID de teste exclusivo para permitir a conferência do resultado. [Ambiente Windows](../WINDOWS.md) · [Custos](../COSTS.md)
-
-## 3. Gerar e identificar a candidata
-
-Em um checkout limpo do commit candidato, abrir o PowerShell na raiz e seguir a preparação do [README](../../README.md#preparar-o-ambiente). Executar estes comandos na ordem indicada. Se um comando falhar, registrar a saída relevante antes de prosseguir.
-
-```powershell
-.\scripts\dev.ps1
-git rev-parse HEAD
-git status --short
-wails doctor
-wails build
-go test -count=1 ./...
-go vet ./...
-npx.cmd --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-firego "go test -tags=integration -count=1 ./..."
-Get-FileHash .\build\bin\FireGo.exe -Algorithm SHA256
-```
-
-Registrar commit, build do Windows, versões do WebView2 e das ferramentas usadas, e hash do executável testado. Repetir a compilação e a abertura em outro checkout limpo do mesmo commit, seguindo a documentação entregue. O objetivo da repetição é obter um executável funcional pela mesma receita. Usar o hash para identificar cada artefato.
-
-## 4. Roteiro de validação
-
-Executar os cenários de interface em `build\bin\FireGo.exe`. Usar o roteiro do README para preparar o emulador e repetir os exemplos. Conferir os critérios individuais no documento de requisitos e registrar um resultado por ID. [Execução no emulador](../../README.md#executar-e-testar-no-emulador) · [Requisitos](../REQUIREMENTS.md)
-
-| Cenário | O que demonstrar | Requisitos |
+| Etapa | Entrega demonstrável | Depende de |
 |---|---|---|
-| Executável no Windows | Abrir, conferir a interface e o destaque no Monaco, ler `status = ok` no diagnóstico e parar o emulador local para conferir a mensagem de falha. Reiniciar o emulador e confirmar a recuperação. | RNF-01, RF-10, RF-19 |
-| Perfis e estado da sessão | Criar, editar e remover perfis em configuração isolada. Reiniciar e conferir a lista, a preservação da credencial original e a solicitação de nova seleção se a credencial de teste estiver ausente. Conferir projeto, banco, cores dos ambientes e modo efetivo. | RF-02, RF-04 |
-| Política de escrita | Conferir os padrões de desenvolvimento e homologação, **Sempre somente leitura** e o diálogo de habilitação em produção. Reconectar, desconectar e trocar de perfil para verificar a revogação. Em testes Go, chamar criação, lote, atualização e exclusão em somente leitura e com sessão inválida. | RF-05, RNF-03 |
-| Troca, falha e cancelamento | Abrir um documento, alternar perfis e conferir que árvore, páginas e editor são limpos. Provocar falha na nova conexão. Usar respostas atrasadas em testes controlados para verificar descarte de resultados antigos, prazo, cancelamento ao desconectar ou fechar e vínculo da escrita pendente ao destino original. | RF-03, RNF-04, RNF-05 |
-| Navegação e consulta | Paginar `explorador` em 50 + 1, buscar `doc-051` na primeira página, buscar um ID ausente, testar filtro tipado e mudar a ordem durante a paginação. Conferir a trilha de uma subcoleção e exercitar leitura, criação, edição e exclusão nela. Cobrir empates no emulador e mensagens de acesso negado e índice ausente com respostas simuladas. | RF-06 a RF-09, RF-19, RNF-07 |
-| Editor e criação | Formatar, criar e reler Extended JSON. Comparar valores e tipos, incluindo `9007199254740993`, `42`, `42.0` e uma string com aparência de data. Usar os dois modos de ID, repetir um ID e enviar JSON inválido. Confirmar bloqueio antes do envio para conteúdo inválido e preservação do documento existente. | RF-10 a RF-12, RNF-06 |
-| Lote | Exercitar os dois formatos e conferir o conteúdo persistido e os IDs. Verificar os limites de 100 e 101 itens, tamanho, ID repetido e item inválido nos testes de integração. Na interface, enviar um lote com um ID ocupado e um novo, depois conferir que o novo continua ausente e o original está intacto. | RF-15 a RF-17 |
-| Edição e exclusão | Em dois modos, enviar apenas o campo A de um documento com A e B. Conferir preservação de B no modo parcial e remoção na substituição. Em duas janelas, alterar a versão e provocar conflito. Confirmar a exclusão do pai e abrir um descendente pelo caminho original. | RF-13, RF-14, RF-19 |
-| Confirmação perdida | Simular a perda da resposta após criação individual, lote, atualização e exclusão. Conferir a mensagem de resultado desconhecido, o destino original, os IDs disponíveis e a indicação de estimativa incompleta. Verificar que a operação não é repetida automaticamente. | RF-18, RF-19, RF-20 |
-| Contador | Conferir os deltas de +50 leituras ao carregar uma página cheia, +10 escritas num lote de 10 e +1 exclusão. Formatar localmente e conferir delta zero. Reconectar e comparar o novo total com as leituras da nova sessão, incluindo o teste de acesso. | RF-20 |
-| IAM real | Em um perfil **Desenvolvimento** com escrita local habilitada, conectar com a conta de teste com **Cloud Datastore Viewer** e sem papéis efetivos de escrita. Confirmar leitura, tentar criar no caminho exclusivo e conferir permissão negada e documento ausente. Conferir a distinção entre credencial inválida, falta de permissão e resultado ausente nos cenários correspondentes. | RF-01, RF-05, RF-08, RF-19, RNF-03 |
-| Configuração, logs e pacote | Inspecionar a configuração gerada, bindings, logs de sucesso e falha, conteúdo do frontend incorporado e arquivos da candidata. A configuração pode conter a referência local à credencial prevista pela etapa 2. Conferir que o pacote está livre de credenciais, perfis, dados de carga e logs de teste. A configuração e as respostas dos bindings devem omitir chaves e tokens. Os logs devem omitir também o conteúdo dos documentos. | RNF-02 |
-| Dependências e contratos | Revisar `internal/connection`, `internal/config`, `internal/codec` e `internal/explorer` conforme a arquitetura. Confirmar composição manual, ausência de dependência dos pacotes internos em Wails e contratos de sessão, resultados e JSON como texto entre Go e Vue. | RNF-06, RNF-08 |
+| 1 | Aplicação desktop conectada ao emulador | — |
+| 2 | Perfis e sessão protegida por ambiente | 1 |
+| 3 | Navegação e leitura de documentos no editor | 2 |
+| 4 | Criação individual e releitura sem perda de tipos | 3 |
+| 5 | Inserção atômica em lote | 4 |
+| 6 | Busca, filtro e ordenação no banco | 3 |
+| 7 | Atualização e exclusão individuais | 4 |
+| 8 | Versão candidata do MVP para Windows | 5, 6 e 7 |
 
-Para perda de confirmação, registrar o teste automatizado que produz a falha após o envio e a evidência do tratamento na interface. Se a falha não puder ser reproduzida na janela com um cenário controlado, registrar essa parte como pendente. Aplicar o mesmo registro ao descarte de respostas antigas quando a verificação usar um ambiente simulado.
+## Como concluir uma etapa
 
-```powershell
-go list -deps ./internal/... | Select-String 'github.com/wailsapp/wails'
-```
+Marcar os critérios após demonstrar a entrega e executar os testes correspondentes. Registrar o resultado e eventuais limitações junto à alteração. Os requisitos citados em cada etapa orientam a verificação e podem reaparecer quando outro fluxo usar a mesma proteção.
 
-A revisão espera que o comando de dependências termine sem correspondências de Wails. Conferir o código e o manifesto dos arquivos entregues junto com o resultado do comando. [Arquitetura](../ARCHITECTURE.md) · [Perfis e segurança da sessão](02-connections.md)
+Resolver as decisões indicadas antes de implementar o comportamento afetado e registrá-las em [DECISIONS.md](DECISIONS.md). Usar o Firestore Emulator sem credenciais reais nos testes de integração. Reservar os testes de IAM para um projeto de desenvolvimento controlado.
 
-## 5. Evidências e conclusão
+## 1. Aplicação desktop e emulador
 
-Registrar os resultados em uma matriz com **ID do requisito**, **ambiente**, **cenário**, **resultado** e **evidência**. Usar saídas de testes, capturas com dados fictícios ou observações reproduzíveis. Cada evidência deve identificar o cenário e a candidata usada. Em falhas, anotar o resultado esperado, o observado e como reproduzir. Em pendências, registrar o motivo.
+**Entrega.** Abrir o FireGo no Windows e executar uma leitura de teste no emulador pela interface Vue, passando pelos bindings Wails e pelo SDK Go.
 
-- [x] A compilação e a abertura foram reproduzidas em dois checkouts limpos no Windows 11 x64 seguindo o README. Os hashes e o commit estão no [relatório da execução](08-windows-results.md#continuação-no-windows-11-em-29122026).
-- [ ] Os testes Go, a análise estática, a integração e o roteiro do executável foram executados, com evidências para os 28 requisitos nos ambientes previstos.
-- [x] A checagem de IAM no projeto controlado demonstrou leitura autorizada e escrita negada mesmo com autorização local.
-- [x] A revisão de sessão, cancelamento, configuração, logs, bindings e pacote foi concluída.
-- [ ] Falhas foram corrigidas e os cenários afetados foram executados novamente na candidata final. Requisitos pendentes mantêm a etapa em validação.
+**Concluída em 25/12/2026.** [Especificação e resultados da validação](specs/01-desktop-emulator.md).
+
+**Ambiente aprovado.** Seguir as [versões e os requisitos de desenvolvimento no Windows](WINDOWS.md) da ADR-019.
+
+**Critérios de conclusão**
+
+- [x] Gerar o executável a partir de um checkout limpo seguindo instruções documentadas e abrir a janela no Windows.
+- [x] Ler um registro conhecido no emulador. Com o emulador desligado, exibir uma falha compreensível sem recorrer a um banco real.
+- [x] Executar os testes Go e o build do frontend. Verificar que os pacotes internos criados até aqui independem do Wails.
+
+**Cobertura** — RNF-01, RNF-08, RF-19.
+
+## 2. Perfis e segurança da sessão
+
+**Entrega.** Selecionar credenciais, testar acesso, salvar perfis e alternar entre projetos com o destino e a permissão de escrita visíveis.
+
+**Especificação aprovada.** Ver [perfis e segurança da sessão](specs/02-connections.md) para os fluxos e as verificações.
+
+**Critérios de conclusão**
+
+- [ ] Confirmar acesso por leitura real e distinguir credencial inválida, permissão negada e falha de rede. Verificar que perfis, logs e bindings não expõem segredos.
+- [ ] Criar e editar dois perfis, reiniciar e conferir os dados. Remover um perfil sem apagar a credencial. Solicitar nova seleção se o arquivo estiver ausente.
+- [ ] Exibir projeto, banco, ambiente e modo de escrita. Testar no Go os padrões de desenvolvimento e homologação e a habilitação temporária em produção. Reconectar ao mesmo perfil de produção deve restaurar somente leitura.
+- [ ] Alternar perfis durante uma leitura e simular falha na nova conexão. Encerrar o cliente anterior, cancelar operações e permanecer desconectado. Testar também expiração do prazo e fechamento da aplicação.
+
+- [ ] Exibir a estimativa da sessão ativa e reiniciar a contagem na troca de perfil antes das novas leituras.
+
+**Cobertura** — RF-20, RF-01, RF-02, RF-03, RF-04, RF-05, RF-19, RNF-02, RNF-03, RNF-04, RNF-05.
+
+## 3. Navegação e editor em modo de leitura
+
+**Entrega.** Percorrer coleções e subcoleções, abrir um documento no Monaco e formatar seu conteúdo sem gravar alterações.
+
+**Concluída em 26/12/2026.** Ver [navegação e editor em modo de leitura](specs/03-explorer.md) para o acesso a subcoleções de pais inexistentes (ADR-017).
+
+**Critérios de conclusão**
+
+- [x] Carregar a hierarquia sob demanda e mostrar o caminho completo. Em uma coleção estável com 51 documentos, obter 50 na primeira página e um na segunda, sem omissões ou repetições.
+- [x] Alterar um documento externamente e confirmar a nova leitura após atualização manual. Trocar de perfil e verificar que páginas, seleção e editor anteriores desaparecem mesmo com respostas atrasadas.
+- [x] Abrir o exemplo do Extended JSON com destaque de sintaxe. Formatar no Monaco mantendo `9007199254740993` exato e distinguindo `42` de `42.0`. Testar a serialização de todos os tipos suportados no Go.
+
+- [x] Conferir leituras de páginas e consultas vazias. Formatar JSON localmente não altera o total.
+
+**Cobertura** — RF-20, RF-03, RF-06, RF-07, RF-10, RNF-04, RNF-06, RNF-07.
+
+## 4. Primeira escrita pelo editor
+
+**Entrega.** Editar JSON, validar, inserir um documento com ID automático ou informado e relê-lo no destino escolhido.
+
+**Implementada em 27/12/2026.** Ver [criação individual pelo editor](specs/04-create-document.md) para os resultados do emulador e a [validação da etapa 8](specs/08-windows-results.md) para a negativa de escrita pelo IAM.
+
+**Critérios de conclusão**
+
+- [x] Criar documentos em coleção nova e em subcoleção. Exibir o ID gravado. Repetir um ID existente e confirmar que o original permanece intacto.
+- [x] Gravar e reler no emulador o exemplo completo do Extended JSON. Comparar tipos e valores, incluindo limites numéricos, chaves escapadas e valores especiais. Rejeitar JSON inválido e tipos sem representação segura antes do envio.
+- [x] Chamar a escrita diretamente pelo backend em sessão somente leitura e confirmar o bloqueio. Verificar em desenvolvimento que uma negativa de IAM prevalece mesmo com escrita local habilitada.
+- [x] Simular perda de confirmação e troca de perfil durante o envio. Informar resultado desconhecido, destino original e ID disponível, sem repetir a criação com outro ID nem redirecionar a operação.
+
+**Cobertura** — RF-05, RF-06, RF-10, RF-11, RF-12, RF-18, RF-19, RNF-03, RNF-04, RNF-06.
+
+## 5. Inserção atômica em lote
+
+**Entrega.** Colar um array, selecionar o formato, validar todos os itens e inserir até 100 documentos em uma única operação.
+
+**Concluída em 27/12/2026.** Ver [inserção atômica em lote](specs/05-batch-insert.md).
+
+**Critérios de conclusão**
+
+- [x] No modo automático, preservar campos chamados `id` e `data`. No personalizado, usar `id` como identificador e salvar apenas `data`. Conferir os IDs retornados.
+- [x] Aceitar 100 documentos válidos dentro dos limites. Rejeitar 101 itens, tamanho excessivo, ID repetido ou último item inválido antes de enviar. Identificar a posição do erro quando aplicável.
+- [x] Incluir um ID já existente e verificar no emulador que nenhum documento foi criado ou sobrescrito. Confirmar que o backend bloqueia o lote inteiro em somente leitura.
+- [x] Simular confirmação perdida e mostrar os IDs para conferência, sem dividir o lote ou repetir automaticamente a operação com novos IDs.
+
+- [x] Verificar que 100 criações confirmadas somam 100 escritas e que a validação local rejeitada não soma nenhuma.
+
+**Cobertura** — RF-20, RF-11, RF-15, RF-16, RF-17, RF-18, RF-19, RNF-03, RNF-06.
+
+## 6. Busca, filtro e ordenação
+
+**Entrega.** Localizar um documento por ID e consultar a coleção por um campo e valor, com ordenação e paginação no Firestore.
+
+**Implementada em 28/12/2026.** Emulador para busca e paginação, testes simulados para IAM e índice ausente, e teste de estado Vue para respostas fora de ordem. [Especificação da etapa 6](specs/06-query.md)
+
+**Critérios de conclusão**
+
+- [x] Buscar um ID fora da página atual. Distinguir documento ausente de acesso negado.
+- [x] Aplicar filtro tipado e ordenação a dados com valores repetidos em várias páginas. Conferir os IDs retornados contra o conjunto esperado, sem perdas ou duplicações.
+- [x] Mudar filtro ou ordem durante uma consulta. Descartar o cursor e a resposta anterior. Verificar o comportamento definido para índice ausente.
+
+**Cobertura** — RF-07, RF-08, RF-09, RF-19, RNF-06, RNF-07.
+
+## 7. Atualização e exclusão individuais
+
+**Entrega.** Escolher atualização parcial ou substituição completa e excluir um documento em qualquer nível da hierarquia.
+
+**Implementada em 28/12/2026.** Emulador para os dois modos de edição, exclusão, concorrência e contadores. A perda de confirmação foi simulada após a gravação local. [Especificação da etapa 7](specs/07-document-mutations.md)
+
+**Critérios de conclusão**
+
+- [x] Em um documento com A e B, enviar apenas A. Conferir que a atualização parcial mantém B e a substituição o remove. Ambas preservam o ID e falham se o documento não existir.
+- [x] Testar mapas aninhados e uma alteração concorrente entre leitura e gravação conforme as decisões registradas. Verificar a preservação dos tipos dos campos mantidos.
+- [x] Informar que as subcoleções permanecem e verificar no emulador que excluir o documento pai preserva os descendentes.
+- [x] Testar os dois modos de edição e a exclusão com escrita bloqueada, sessão expirada e confirmação de rede perdida. Não apresentar sucesso sem confirmação.
+
+- [x] Contar uma escrita por edição e uma exclusão por documento excluído, separando as releituras.
+
+**Cobertura** — RF-20, RF-05, RF-06, RF-11, RF-13, RF-14, RF-18, RF-19, RNF-03, RNF-04, RNF-06.
+
+## 8. Validação do MVP no Windows
+
+**Em validação em 29/12/2026.** No Windows 11, dois checkouts limpos reproduziram o build e a abertura, e a candidata distribuída confirmou o diagnóstico, a criação individual e a releitura no emulador. O usuário confirmou criação em lote, atualização, exclusão, filtro, ordenação, paginação, perfis, somente leitura, habilitação de escrita e uso de duas janelas. A interface de teste confirmou as cores dos ambientes. RF-03 e RNF-04 seguem parciais para a troca durante operações pendentes pelo fluxo normal de conexão de perfis. [Especificação](specs/08-windows-validation.md) · [Matriz de resultados](specs/08-windows-results.md)
+
+**Entrega.** Gerar uma versão candidata reproduzível e registrar o resultado da validação dos 20 requisitos funcionais e oito não funcionais.
+
+**Critérios de conclusão**
+
+- [ ] Executar os testes unitários e de integração e repetir no Windows o fluxo de conexão, navegação, criação individual e em lote, consulta, edição, exclusão e desconexão.
+- [ ] Conferir cada critério de [REQUIREMENTS.md](REQUIREMENTS.md) nos ambientes indicados na seção 3 daquele documento. Registrar a evidência de cada resultado e corrigir falhas antes de declarar o MVP concluído.
+- [x] Revisar isolamento entre sessões, cancelamento, negativas de IAM, logs, arquivos de configuração e conteúdo do pacote distribuível. Confirmar ausência de credenciais e dados de teste no pacote.
+- [x] Reproduzir o build e a execução com as instruções entregues. Revisar as dependências dos quatro pacotes Go e os contratos entre Vue e Go.
+
+**Cobertura** — todos os requisitos, incluindo RNF-01, RNF-02, RNF-05 e RNF-08 no executável final.
+
+A publicação é uma decisão separada. Antes de distribuir publicamente, confirmar a licença de código aberto e a política de distribuição. As funcionalidades fora do MVP permanecem na [seção 5 dos requisitos](REQUIREMENTS.md#5-fora-do-escopo-aprovado-para-o-mvp).
