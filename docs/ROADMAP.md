@@ -137,14 +137,14 @@ Resolver as decisões indicadas antes de implementar o comportamento afetado e r
 
 ## 8. Validação do MVP no Windows
 
-**Em validação em 29/12/2026.** No Windows 11, dois checkouts limpos reproduziram o build e a abertura, e a candidata distribuída confirmou o diagnóstico, a criação individual e a releitura no emulador. O usuário confirmou criação em lote, atualização, exclusão, filtro, ordenação, paginação, perfis, somente leitura, habilitação de escrita e uso de duas janelas. A interface de teste confirmou as cores dos ambientes. RF-03 e RNF-04 seguem parciais para a troca durante operações pendentes pelo fluxo normal de conexão de perfis. [Especificação](specs/08-windows-validation.md) · [Matriz de resultados](specs/08-windows-results.md)
+**Concluída e aceita em 29/12/2026.** O MVP foi validado com as evidências combinadas da candidata no Windows 11, dos testes Go e do emulador, da verificação de IAM e dos cenários controlados em interface instrumentada. O usuário aceitou a etapa com base nesses resultados. Alguns detalhes do roteiro não foram observados especificamente no Windows 11 e estão registrados como limitações, junto à identificação da candidata e dos ambientes. [Especificação](specs/08-windows-validation.md) · [Resultados e limitações](specs/08-windows-results.md)
 
 **Entrega.** Gerar uma versão candidata reproduzível e registrar o resultado da validação dos 20 requisitos funcionais e oito não funcionais.
 
 **Critérios de conclusão**
 
-- [ ] Executar os testes unitários e de integração e repetir no Windows o fluxo de conexão, navegação, criação individual e em lote, consulta, edição, exclusão e desconexão.
-- [ ] Conferir cada critério de [REQUIREMENTS.md](REQUIREMENTS.md) nos ambientes indicados na seção 3 daquele documento. Registrar a evidência de cada resultado e corrigir falhas antes de declarar o MVP concluído.
+- [x] Executar os testes unitários e de integração e repetir no Windows o fluxo de conexão, navegação, criação individual e em lote, consulta, edição, exclusão e desconexão. Os detalhes não confirmados no Windows 11 estão registrados no relatório.
+- [x] Conferir cada critério de [REQUIREMENTS.md](REQUIREMENTS.md) nos ambientes indicados na seção 3 daquele documento e registrar as evidências. O aceite considera as limitações e os cenários controlados identificados no relatório.
 - [x] Revisar isolamento entre sessões, cancelamento, negativas de IAM, logs, arquivos de configuração e conteúdo do pacote distribuível. Confirmar ausência de credenciais e dados de teste no pacote.
 - [x] Reproduzir o build e a execução com as instruções entregues. Revisar as dependências dos quatro pacotes Go e os contratos entre Vue e Go.
 

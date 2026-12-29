@@ -1,6 +1,8 @@
 # FireGo — Resultados da validação da etapa 8
 
-**28–29/12/2026 · Validação parcial** · [Especificação aprovada](08-windows-validation.md) · [Critérios de aceite](../REQUIREMENTS.md)
+**28–29/12/2026 · Etapa aceita em 29/12/2026** · [Especificação aprovada](08-windows-validation.md) · [Critérios de aceite](../REQUIREMENTS.md)
+
+O usuário aceitou a Etapa 8 e a validação do MVP com base nas evidências registradas neste relatório. Os 28 requisitos constam como aprovados na matriz, considerando testes Go, emulador, IAM, candidata no Windows 11 e interface instrumentada no Windows 10 e 11. O aceite reconhece as limitações de execução descritas ao final; ele não afirma que cada cenário foi repetido na candidata distribuída ou no Windows 11. A publicação permanece uma decisão separada.
 
 ## Candidata e ambiente
 
@@ -77,15 +79,35 @@ O ambiente desta execução foi Windows 11 Pro x64 26H2, build 26300.10253, com 
 - **Troca durante consulta.** Na cópia instrumentada, abrir `explorador/doc-001`, aplicar a ordenação por ID e avançar reteve por 35 segundos a segunda página de `demo-firego-dev`. O registro local `.tools/rc8-win11-controlled/events.log` anotou a retenção às 18:28:45, a leitura de acesso de `demo-firego-stage` às 18:28:54 e a entrega da página antiga às 18:29:20. Antes e depois da entrega, o Explorador mostrou apenas a coleção `stage`, sem página ou editor anteriores, com duas leituras e zero escritas e exclusões.
 - **Falha durante troca.** Com outra página de `demo-firego-dev` retida às 18:30:11, a conexão ao perfil `demo-firego-fail` iniciou a troca e recebeu o erro injetado às 18:30:19. A interface mostrou **Desconectado** e **O Firestore não respondeu. Confira a rede e tente novamente.** O Explorador continuou pedindo conexão após a entrega da página antiga às 18:30:46. Os horários são locais (UTC−03:00). Os dois cenários usaram perfis fictícios e não exercitaram nessa execução a troca com autenticação e acesso ao projeto controlado.
 
+## Perfis reais e confirmação tardia em 29/12/2026
+
+No Windows 10, uma cópia do commit `a7717858457c9679b59f31fc431280c064795b05` foi compilada para este teste. Usou-se o fluxo normal de conexão ao Firestore real com três perfis em configuração isolada: dois para o mesmo projeto de desenvolvimento e banco, um com escrita habilitada e outro em somente leitura, e um terceiro para um banco inexistente. A configuração original foi preservada. A cópia reteve por 25 segundos as respostas das consultas e, no caso da criação de teste, reteve a resposta de sucesso **após** a gravação ter sido confirmada pelo Firestore. O executável da candidata não foi alterado.
+
+- **Troca durante consulta.** Com uma listagem exibindo “Carregando documentos…”, a troca para o segundo perfil concluiu com somente leitura, contadores reiniciados e Explorador na raiz, sem seleção da coleção anterior. Os dois perfis apontavam para o mesmo banco; essa observação não demonstra isolamento entre destinos diferentes.
+- **Falha de conexão.** Após iniciar outra consulta, a tentativa de abrir o perfil com banco inexistente exibiu “O banco informado não foi encontrado” e deixou a sessão desconectada. Não foi registrado o instante de entrega da consulta anterior em relação à falha, portanto este teste não comprova o descarte de uma resposta que chegue depois dela.
+- **Resposta tardia de criação.** A criação de um documento fictício foi iniciada no primeiro perfil. Durante “Aguarde…”, o segundo perfil foi conectado. A interface apresentou somente leitura e zero escritas na nova sessão. Depois do atraso, exibiu “Documento criado” com o destino original, e o documento apareceu na leitura da coleção. Como a intervenção ocorreu depois da confirmação do servidor, o teste demonstra tratamento de resposta tardia, sem simular uma gravação ainda pendente no Firestore nem perda de confirmação. Também não verifica direcionamento entre bancos diferentes.
+
+O documento de teste permaneceu em `firego_validacao_sessao/VCZRBoEsV9zkXXFQo9t8` no banco de desenvolvimento. Essas evidências foram complementadas pelos cenários entre projetos distintos a seguir.
+
+## Troca entre projetos reais em 29/12/2026
+
+No Windows 10, o fluxo normal de conexão foi exercitado com dois projetos reais de desenvolvimento, `go-fire-6d7ac` e `fire-go-ff8ac`, e um perfil de banco inexistente. Usou-se uma configuração isolada e uma cópia instrumentada do commit `a771785`; a comparação com `e8670c8` não indicou alterações fora da documentação. A candidata distribuída não foi modificada. As consultas retiveram a resposta por 35 segundos; uma criação na coleção de teste foi retida antes de chamar o SDK. Os horários abaixo são locais (UTC−03:00).
+
+- **Troca bem-sucedida durante consulta.** A resposta de uma listagem no primeiro projeto foi retida às 19:18:12 e entregue às 19:18:47. Antes da entrega, o segundo projeto foi conectado e mostrou-se sem coleções. Após a entrega, continuou na raiz, sem documentos selecionados, com duas leituras e zero escritas e exclusões. A resposta antiga não apareceu no novo destino.
+- **Escrita pendente durante troca.** A criação foi preparada no segundo projeto e retida antes do envio às 19:19:11; o primeiro projeto foi conectado enquanto a interface mostrava “Aguarde…”. Às 19:19:46, a chamada ao SDK retornou `Canceled`. A interface mostrou “Resultado desconhecido” com o projeto e o ID originais; a nova sessão permaneceu com zero escritas. Na conferência, o segundo projeto continuou sem coleções e a busca do mesmo ID no primeiro retornou documento inexistente. O teste cobre cancelamento antes do envio, não uma operação já recebida pelo servidor; a confirmação tardia de gravação efetivada tem evidência separada acima.
+- **Falha durante consulta.** Outra resposta do primeiro projeto foi retida às 19:20:02. A conexão ao banco inexistente retornou “O banco informado não foi encontrado” e deixou o Explorador desconectado. Depois da entrega registrada às 19:20:37, o Explorador continuou solicitando conexão, sem exibir os dados anteriores.
+
+Os cenários complementam os testes Go de sessão e de escrita pendente. A instrumentação força a ordem dos eventos e é parte da evidência, não da release candidate.
+
 ## Matriz por requisito
 
-**Passou** indica evidência para o critério no ambiente indicado. **Parcial** indica a verificação que falta. O ambiente de referência está coberto em RNF-01. O aceite da etapa inclui as pendências listadas após a matriz.
+**Passou** indica evidência para o critério no ambiente indicado. O ambiente de referência está coberto em RNF-01. O aceite considera as limitações registradas após a matriz.
 
 | ID | Ambiente | Resultado | Evidência e pendência |
 |---|---|---|---|
 | RF-01 | IAM e Go | Passou | `TestStage8IAM` confirmou acesso por leitura e negativa de escrita. `TestCredentialValidation` e `TestProfileErrorCategories` distinguiram credencial inválida e permissão. |
 | RF-02 | Go e janela B | Passou | `TestProfileBindings` criou dois perfis, reabriu a configuração, editou e removeu preservando o arquivo original. A janela B listou três perfis fictícios e solicitou nova seleção para o arquivo ausente. |
-| RF-03 | Go e Windows 11 instrumentado | Parcial | O teste Go confirmou o encerramento da sessão anterior. Na janela, a troca entre dois projetos do emulador limpou página e editor. A falha injetada deixou o Explorador desconectado. Falta observar os dois desfechos na candidata com o fluxo normal de conexão de perfis durante a consulta. |
+| RF-03 | Go e Windows instrumentado | Passou | Testes Go cobriram encerramento da sessão. Na cópia instrumentada, o fluxo normal de conexão a dois projetos reais descartou a consulta atrasada após troca bem-sucedida; uma falha real de banco inexistente deixou o Explorador desconectado após outra resposta atrasada. |
 | RF-04 | Windows 10 e Windows 11 instrumentado | Passou | A janela B demonstrou a mudança do modo de escrita. No Windows 11, a interface da cópia instrumentada exibiu projeto, banco e modo efetivo e mostrou os indicadores verde, amarelo e vermelho nas respectivas sessões. |
 | RF-05 | Go, IAM e janela B | Passou | `TestWritePolicy` e a reconexão cobriram as restrições, autorização temporária e revogação. Na janela, confirmar a autorização alterou o modo e reconectar restaurou somente leitura. |
 | RF-06 | Emulador e release candidate | Passou | Os testes Go cobriram operações na subcoleção. A janela exibiu a trilha completa e o documento filho de um pai ausente. |
@@ -106,15 +128,15 @@ O ambiente desta execução foi Windows 11 Pro x64 26H2, build 26300.10253, com 
 | RNF-01 | Windows 11 x64 e WebView2 Evergreen | Passou | Dois checkouts limpos geraram executáveis que abriram. Na candidata distribuída, o diagnóstico passou pelo SDK, apresentou a falha e se recuperou após o reinício do emulador. Navegação, criação individual, releitura e desconexão foram observadas. Os demais fluxos relatados pelo usuário constam acima. |
 | RNF-02 | Revisão e Go | Passou | Configuração, logs da aplicação, recursos e bindings revisados. `TestProfileBindings` validou a resposta pública. O único log explícito da aplicação trata falha ao iniciar o Wails. |
 | RNF-03 | Go, emulador e IAM | Passou | Os bindings bloquearam escritas em somente leitura. O IAM real prevaleceu sobre a autorização local. A autorização de produção ficou na sessão. |
-| RNF-04 | Go e Windows 11 instrumentado | Parcial | Os testes Go invalidaram o cliente anterior e mantiveram o destino de escritas pendentes. A janela descartou páginas atrasadas entre dois projetos fictícios e após uma troca com falha. Falta exercitar o isolamento na candidata pelo fluxo normal de conexão, incluindo o vínculo de uma escrita pendente ao destino original durante a troca. |
+| RNF-04 | Go e Windows instrumentado | Passou | Testes Go cobriram a invalidação e o vínculo da escrita à sessão original. Na interface instrumentada, perfis reais de projetos distintos descartaram a consulta anterior; uma escrita retida antes do envio foi cancelada e seu resultado desconhecido manteve o destino original. A confirmação tardia após gravação efetiva foi observada separadamente. |
 | RNF-05 | Go e Windows | Passou | `TestOpeningCancelledBeforePublish` cobriu cancelamento e fechamento. O diagnóstico expirou com o emulador parado. A janela permitiu desconectar após iniciar uma leitura com o serviço parado e encerrou durante uma nova tentativa de conexão. |
 | RNF-06 | Go, emulador e Windows 11 | Passou | JSON como texto nos bindings. Na candidata, formatação, gravação e releitura preservaram o inteiro de alta precisão, a distinção entre inteiro e double e a string com aparência de data. |
 | RNF-07 | Emulador e Vue | Passou | Ordem conferida ID a ID em 54 resultados empatados. Na simulação, o retorno antigo não substituiu a página nova. |
 | RNF-08 | Revisão e Go | Passou | `go list -deps ./internal/...` retornou zero dependências do Wails. A raiz compõe os quatro pacotes e expõe os métodos ao Vue. |
 
-## Pendências para o aceite
+## Limitações reconhecidas no aceite
 
-- **RF-03 e RNF-04.** Repetir a troca na candidata com perfis do projeto controlado pelo fluxo normal de conexão. Usar um atraso controlado durante uma consulta e conferir o descarte tanto na troca bem-sucedida quanto após falha de acesso na nova conexão. Conferir o vínculo de uma escrita pendente ao destino original em cenário controlado com dados fictícios.
 - **Roteiro do Windows 11.** O relato de uso de perfis e duas janelas não detalha persistência após reinício, credencial ausente ou conflito de versões entre janelas. O relato de operações não detalha os dois formatos de lote, os dois modos de atualização, as subcoleções após exclusão ou os deltas de lote e exclusão. Esses cenários têm evidências em outros ambientes na matriz e não foram confirmados no Windows 11. A perda de confirmação após gravação foi observada na interface instrumentada no Windows 10 e reexecutada em Go no Windows 11.
+- **Instrumentação.** A troca entre projetos reais e as respostas atrasadas foram verificadas em cópia instrumentada no Windows 10. A escrita foi retida antes de chamar o SDK e retornou cancelamento; a evidência não demonstra uma escrita já recebida pelo servidor durante a troca. O tratamento de uma confirmação tardia após gravação efetiva foi verificado separadamente.
 
 Em 29/12/2026, uma tentativa anterior de abrir a segunda instância isolada foi rejeitada pela revisão automática. O teste em duas janelas foi posteriormente executado com autorização e está descrito acima.

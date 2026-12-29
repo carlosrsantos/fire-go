@@ -2,7 +2,7 @@
 
 **Versão 0.1 · Aprovada em 28/12/2026**
 
-[Resultados e pendências da validação](08-windows-results.md)
+[Resultados, aceite e limitações da validação](08-windows-results.md)
 
 ## 1. Entrega
 
@@ -70,7 +70,7 @@ A revisão espera que o comando de dependências termine sem correspondências d
 Registrar os resultados em uma matriz com **ID do requisito**, **ambiente**, **cenário**, **resultado** e **evidência**. Usar saídas de testes, capturas com dados fictícios ou observações reproduzíveis. Cada evidência deve identificar o cenário e a candidata usada. Em falhas, anotar o resultado esperado, o observado e como reproduzir. Em pendências, registrar o motivo.
 
 - [x] A compilação e a abertura foram reproduzidas em dois checkouts limpos no Windows 11 x64 seguindo o README. Os hashes e o commit estão no [relatório da execução](08-windows-results.md#continuação-no-windows-11-em-29122026).
-- [ ] Os testes Go, a análise estática, a integração e o roteiro do executável foram executados, com evidências para os 28 requisitos nos ambientes previstos.
+- [x] Os testes Go, a análise estática e a integração foram executados; o roteiro do executável e as evidências combinadas cobrem os 28 requisitos. O aceite registra os detalhes não confirmados no Windows 11 e os cenários que usaram instrumentação.
 - [x] A checagem de IAM no projeto controlado demonstrou leitura autorizada e escrita negada mesmo com autorização local.
 - [x] A revisão de sessão, cancelamento, configuração, logs, bindings e pacote foi concluída.
-- [ ] Falhas foram corrigidas e os cenários afetados foram executados novamente na candidata final. Requisitos pendentes mantêm a etapa em validação.
+- [x] A etapa foi aceita pelo usuário com base nas evidências existentes e nas limitações registradas no relatório. O aceite não declara que todos os cenários foram repetidos na candidata distribuída ou no Windows 11.
