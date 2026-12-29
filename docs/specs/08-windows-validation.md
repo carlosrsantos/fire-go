@@ -69,7 +69,7 @@ A revisão espera que o comando de dependências termine sem correspondências d
 
 Registrar os resultados em uma matriz com **ID do requisito**, **ambiente**, **cenário**, **resultado** e **evidência**. Usar saídas de testes, capturas com dados fictícios ou observações reproduzíveis. Cada evidência deve identificar o cenário e a candidata usada. Em falhas, anotar o resultado esperado, o observado e como reproduzir. Em pendências, registrar o motivo.
 
-- [ ] A compilação e a abertura foram reproduzidas no Windows seguindo o README. O executável e o commit usados na validação estão identificados.
+- [x] A compilação e a abertura foram reproduzidas em dois checkouts limpos no Windows 11 x64 seguindo o README. Os hashes e o commit estão no [relatório da execução](08-windows-results.md#continuação-no-windows-11-em-29122026).
 - [ ] Os testes Go, a análise estática, a integração e o roteiro do executável foram executados, com evidências para os 28 requisitos nos ambientes previstos.
 - [x] A checagem de IAM no projeto controlado demonstrou leitura autorizada e escrita negada mesmo com autorização local.
 - [x] A revisão de sessão, cancelamento, configuração, logs, bindings e pacote foi concluída.
